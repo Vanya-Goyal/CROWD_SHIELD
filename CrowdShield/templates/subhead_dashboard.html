@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subhead Dashboard - CrowdShield</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        :root {
+            --onyx-dark: #f3f5f8;
+            --onyx-darker: #ffffff;
+            --onyx-card: #ffffff;
+            --onyx-accent: #e5e9f0;
+            --onyx-light: #cbd5e1;
+            --onyx-text: #1f2933;
+            --onyx-text-secondary: #52606d;
+            --gold: #c69214;
+            --gold-light: #f6e1a4;
+            --success: #0f915a;
+            --danger: #d64545;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--onyx-dark);
+            color: var(--onyx-text);
+            line-height: 1.6;
+        }
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 280px;
+            background: var(--onyx-card);
+            border-right: 1px solid var(--onyx-accent);
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .sidebar-header {
+            padding: 0 2rem 2rem;
+            border-bottom: 1px solid var(--onyx-accent);
+            margin-bottom: 2rem;
+        }
+        .sidebar-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+        .sidebar-nav {
+            padding: 0 1rem;
+        }
+        .nav-item {
+            padding: 1rem 1.5rem;
+            margin: 0.5rem 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--onyx-text);
+            text-decoration: none;
+            display: block;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: var(--onyx-dark);
+            color: var(--gold);
+        }
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+        }
+        .header {
+            background: var(--onyx-card);
+            padding: 1.5rem 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .info-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .info-card {
+            background: var(--onyx-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .info-card h3 {
+            font-size: 0.9rem;
+            color: var(--onyx-text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .info-card p {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--onyx-text);
+        }
+        .video-section {
+            background: var(--onyx-card);
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 aspect ratio */
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .video-container iframe,
+        .video-container video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .analytics-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .analytics-card {
+            background: var(--onyx-card);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .analytics-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            color: var(--onyx-text);
+        }
+        .heatmap-container {
+            width: 100%;
+            height: 400px;
+            background: var(--onyx-dark);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--onyx-text-secondary);
+        }
+        .chart-container {
+            position: relative;
+            height: 400px;
+        }
+        .btn {
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: var(--gold);
+            color: var(--onyx-darker);
+            font-weight: 600;
+        }
+        .btn-secondary {
+            background: var(--onyx-dark);
+            color: var(--onyx-text);
+        }
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .analytics-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>CrowdShield</h2>
+                <p style="color: var(--onyx-text-secondary); font-size: 0.9rem;">Subhead Dashboard</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#overview" class="nav-item active">Overview</a>
+                <a href="#live-stream" class="nav-item">Live Stream</a>
+                <a href="#analytics" class="nav-item">Analytics</a>
+                {% if is_superadmin_view %}
+                    <a href="{% url 'dashboard' %}" class="nav-item">Back to Main Dashboard</a>
+                {% else %}
+                    <a href="{% url 'subhead_logout' %}" class="nav-item">Logout</a>
+                {% endif %}
+            </nav>
+        </div>
+        
+        <div class="main-content">
+            <div class="header">
+                <h1>Welcome, {{ subhead_name }}</h1>
+                <p style="color: var(--onyx-text-secondary);">
+                    Area: {{ subhead.area }} • Email: {{ subhead.email }}
+                </p>
+            </div>
+            
+            {% if event %}
+                <div class="info-section">
+                    <div class="info-card">
+                        <h3>Event</h3>
+                        <p>{{ event.event_name }}</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Event Type</h3>
+                        <p>{{ event.get_event_type_display }}</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Estimated Crowd</h3>
+                        <p>{{ event.estimated_crowd|default:"N/A" }}</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Current Count</h3>
+                        <p id="currentCount">0</p>
+                    </div>
+                </div>
+                
+                <div id="live-stream" class="video-section">
+                    <h2 style="margin-bottom: 1rem; font-family: 'Playfair Display', serif;">Live Camera Stream</h2>
+                    <div class="video-container">
+                        <iframe id="streamlitFrame" src="http://localhost:8501?event_id={{ event.id }}" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                    <p style="margin-top: 1rem; color: var(--onyx-text-secondary); font-size: 0.9rem;">
+                        Note: Make sure Streamlit server is running on port 8501. Event ID: <strong>{{ event.id }}</strong> is automatically passed to Streamlit.
+                    </p>
+                </div>
+                
+                <div id="analytics" class="analytics-section">
+                    <div class="analytics-card">
+                        <h3>Heatmap</h3>
+                        <div class="heatmap-container" id="heatmapContainer">
+                            <p>Heatmap will appear here</p>
+                        </div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Hourly Population Density</h3>
+                        <div class="chart-container">
+                            <canvas id="hourlyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="info-card" style="text-align: center; padding: 3rem;">
+                    <h3>No Event Assigned</h3>
+                    <p style="color: var(--onyx-text-secondary); margin-top: 1rem;">
+                        No event has been assigned to your sub superadmin yet.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if event %}
+    <script>
+        const eventId = {{ event.id }};
+        let hourlyChart = null;
+        
+        // Initialize chart
+        function initChart() {
+            const ctx = document.getElementById('hourlyChart').getContext('2d');
+            hourlyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Population Density',
+                        data: [],
+                        borderColor: '#c69214',
+                        backgroundColor: 'rgba(198, 146, 20, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'People Count'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Time (Hour)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Load analytics data
+        async function loadAnalytics() {
+            try {
+                const response = await fetch(`/api/analytics/?event_id=${eventId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Update current count
+                    document.getElementById('currentCount').textContent = data.latest_count;
+                    
+                    // Update chart
+                    if (hourlyChart && data.hourly_data) {
+                        const labels = data.hourly_data.map(item => {
+                            const date = new Date(item.hour);
+                            return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                        });
+                        const counts = data.hourly_data.map(item => item.count);
+                        
+                        hourlyChart.data.labels = labels;
+                        hourlyChart.data.datasets[0].data = counts;
+                        hourlyChart.update();
+                    }
+                    
+                    // Update heatmap (simplified - you can enhance this)
+                    if (data.density_map) {
+                        updateHeatmap(data.density_map);
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+        
+        // Update heatmap
+        function updateHeatmap(densityData) {
+            const container = document.getElementById('heatmapContainer');
+            // This is a placeholder - you can integrate a proper heatmap library
+            container.innerHTML = '<p>Heatmap visualization (integrate with your density map data)</p>';
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initChart();
+            loadAnalytics();
+            
+            // Refresh analytics every 30 seconds
+            setInterval(loadAnalytics, 30000);
+        });
+        
+        // Smooth scroll for navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                if (this.getAttribute('href').startsWith('#')) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    const target = document.getElementById(targetId);
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
+            });
+        });
+    </script>
+    {% endif %}
+</body>
+</html>
+

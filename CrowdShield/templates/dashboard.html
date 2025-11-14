@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CrowdShield</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --onyx-dark: #f3f5f8;
+            --onyx-darker: #ffffff;
+            --onyx-card: #ffffff;
+            --onyx-accent: #e5e9f0;
+            --onyx-light: #cbd5e1;
+            --onyx-text: #1f2933;
+            --onyx-text-secondary: #52606d;
+            --gold: #c69214;
+            --gold-light: #f6e1a4;
+            --success: #0f915a;
+            --danger: #d64545;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--onyx-dark);
+            color: var(--onyx-text);
+            line-height: 1.6;
+        }
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(203, 213, 225, 0.6);
+            z-index: 1000;
+            padding: 1.5rem 0;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        .logo {
+            font-family: 'Public Sans', sans-serif;
+            font-weight: 600;
+            font-size: 1.5rem;
+        }
+        .logo span {
+            color: var(--gold);
+        }
+        .nav-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        .btn {
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: var(--gold);
+            color: var(--onyx-darker);
+            font-weight: 600;
+        }
+        .btn-secondary {
+            color: var(--onyx-text);
+            border: 1px solid rgba(149, 163, 186, 0.5);
+            background: transparent;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="{% url 'home' %}" class="logo" style="text-decoration: none; color: var(--onyx-text);">CrowdShield</a>
+            <div class="nav-actions">
+                {% if user_profile.is_superadmin %}
+                    <span style="color: var(--onyx-text-secondary); margin-right: 1rem; font-size: 0.9rem;">Super Admin</span>
+                {% elif user_profile.is_sub_superadmin %}
+                    <a href="{% url 'event_dashboard' %}" class="btn btn-primary">Event Dashboard</a>
+                    <a href="{% url 'manage_admins' %}" class="btn btn-primary">Manage Admins</a>
+                {% elif user_profile.is_admin %}
+                    <span style="color: var(--onyx-text-secondary); margin-right: 1rem; font-size: 0.9rem;">Admin</span>
+                {% endif %}
+                <a href="{% url 'products_services' %}" class="btn btn-secondary">Products & Services</a>
+                <a href="{% url 'logout' %}" class="btn btn-secondary">Logout</a>
+            </div>
+        </nav>
+    </header>
+    
+<div style="min-height: 100vh; padding-top: 100px; background: var(--onyx-dark);">
+    <div class="container" style="max-width: 1400px; margin: 0 auto; padding: 4rem 2rem;">
+        <h1 style="font-family: 'Playfair Display', serif; font-size: 3rem; margin-bottom: 1rem;">
+            Dashboard - {{ user_profile.get_role_display }}
+        </h1>
+        <p style="color: var(--onyx-text-secondary); margin-bottom: 3rem; font-size: 1.1rem;">
+            Welcome, {{ user.username }}!
+        </p>
+        
+        {% if user_profile.is_superadmin %}
+            <!-- Superadmin Dashboard - Can see ALL -->
+            <div style="background: var(--onyx-card); padding: 3rem; border-radius: 16px; margin-bottom: 2rem; box-shadow: 0 25px 50px rgba(97, 125, 152, 0.2);">
+                <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 1.5rem; color: var(--gold);">
+                    Superadmin Control Panel
+                </h2>
+                <p style="color: var(--onyx-text-secondary); margin-bottom: 2rem;">
+                    You have access to all events, sub superadmins, and admins across the platform.
+                </p>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+                    <div style="padding: 2rem; background: var(--onyx-dark); border-radius: 12px; text-align: center;">
+                        <div style="font-size: 3rem; font-weight: 700; color: var(--gold); margin-bottom: 0.5rem;">{{ events|length }}</div>
+                        <div style="color: var(--onyx-text-secondary);">Total Events</div>
+                    </div>
+                    <div style="padding: 2rem; background: var(--onyx-dark); border-radius: 12px; text-align: center;">
+                        <div style="font-size: 3rem; font-weight: 700; color: var(--gold); margin-bottom: 0.5rem;">{{ all_sub_superadmins|length }}</div>
+                        <div style="color: var(--onyx-text-secondary);">Sub Superadmins</div>
+                    </div>
+                    <div style="padding: 2rem; background: var(--onyx-dark); border-radius: 12px; text-align: center;">
+                        <div style="font-size: 3rem; font-weight: 700; color: var(--gold); margin-bottom: 0.5rem;">{{ all_admins|length }}</div>
+                        <div style="color: var(--onyx-text-secondary);">Total Admins</div>
+                    </div>
+                </div>
+                
+                <h3 style="font-size: 1.5rem; margin-bottom: 1rem; margin-top: 2rem;">All Events</h3>
+                {% if events %}
+                    <div style="display: grid; gap: 1rem;">
+                        {% for event in events %}
+                            <div style="padding: 1.5rem; background: var(--onyx-dark); border-radius: 8px; border-left: 4px solid var(--gold);">
+                                <h4 style="margin-bottom: 0.5rem;">{{ event.event_name }}</h4>
+                                <p style="color: var(--onyx-text-secondary); font-size: 0.9rem;">
+                                    Type: {{ event.get_event_type_display }} | 
+                                    Crowd: {{ event.estimated_crowd }} | 
+                                    Sub Superadmin: {{ event.sub_superadmin.user.username }}
+                                </p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="color: var(--onyx-text-secondary);">No events found.</p>
+                {% endif %}
+                
+                <h3 style="font-size: 1.5rem; margin-bottom: 1rem; margin-top: 2rem;">All Subheads</h3>
+                {% if all_subheads %}
+                    <div style="display: grid; gap: 1rem;">
+                        {% for subhead in all_subheads %}
+                            <div style="padding: 1.5rem; background: var(--onyx-dark); border-radius: 8px; border-left: 4px solid var(--gold); display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <h4 style="margin-bottom: 0.5rem;">{{ subhead.name }}</h4>
+                                    <p style="color: var(--onyx-text-secondary); font-size: 0.9rem;">
+                                        Email: {{ subhead.email }} | 
+                                        Area: {{ subhead.area }} | 
+                                        Sub Superadmin: {{ subhead.sub_superadmin.user.username }}
+                                    </p>
+                                </div>
+                                <a href="/subhead-dashboard/?subhead_id={{ subhead.id }}" style="padding: 0.75rem 1.5rem; background: var(--gold); color: var(--onyx-darker); text-decoration: none; border-radius: 8px; font-weight: 600;">
+                                    View Dashboard
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="color: var(--onyx-text-secondary);">No subheads found.</p>
+                {% endif %}
+            </div>
+            
+        {% elif user_profile.is_sub_superadmin %}
+            <!-- Sub Superadmin Dashboard - Can see only their own events and admins -->
+            <div style="background: var(--onyx-card); padding: 3rem; border-radius: 16px; margin-bottom: 2rem; box-shadow: 0 25px 50px rgba(97, 125, 152, 0.2);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem;">
+                        Your Events & Admins
+                    </h2>
+                    <a href="{% url 'manage_admins' %}" style="padding: 0.75rem 2rem; background: var(--gold); color: var(--onyx-darker); text-decoration: none; border-radius: 8px; font-weight: 600;">
+                        Manage Admins
+                    </a>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+                    <div style="padding: 2rem; background: var(--onyx-dark); border-radius: 12px; text-align: center;">
+                        <div style="font-size: 3rem; font-weight: 700; color: var(--gold); margin-bottom: 0.5rem;">{{ events|length }}</div>
+                        <div style="color: var(--onyx-text-secondary);">Your Events</div>
+                    </div>
+                    <div style="padding: 2rem; background: var(--onyx-dark); border-radius: 12px; text-align: center;">
+                        <div style="font-size: 3rem; font-weight: 700; color: var(--gold); margin-bottom: 0.5rem;">{{ appointed_admins.count }}</div>
+                        <div style="color: var(--onyx-text-secondary);">Appointed Admins</div>
+                    </div>
+                    <div style="padding: 2rem; background: var(--onyx-dark); border-radius: 12px; text-align: center;">
+                        <div style="font-size: 3rem; font-weight: 700; color: var(--gold); margin-bottom: 0.5rem;">{{ admin_credentials|length }}</div>
+                        <div style="color: var(--onyx-text-secondary);">Active Credentials</div>
+                    </div>
+                </div>
+                
+                <h3 style="font-size: 1.5rem; margin-bottom: 1rem; margin-top: 2rem;">Your Events</h3>
+                {% if events %}
+                    <div style="display: grid; gap: 1rem; margin-bottom: 2rem;">
+                        {% for event in events %}
+                            <div style="padding: 1.5rem; background: var(--onyx-dark); border-radius: 8px; border-left: 4px solid var(--gold);">
+                                <h4 style="margin-bottom: 0.5rem;">{{ event.event_name }}</h4>
+                                <p style="color: var(--onyx-text-secondary); font-size: 0.9rem;">
+                                    Type: {{ event.get_event_type_display }} | 
+                                    Estimated Crowd: {{ event.estimated_crowd }} | 
+                                    Admins Needed: {{ event.number_of_admins }}
+                                </p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="color: var(--onyx-text-secondary);">No events found.</p>
+                {% endif %}
+                
+                <h3 style="font-size: 1.5rem; margin-bottom: 1rem; margin-top: 2rem;">Your Appointed Admins</h3>
+                {% if appointed_admins %}
+                    <div style="display: grid; gap: 1rem;">
+                        {% for assignment in appointed_admins %}
+                            <div style="padding: 1.5rem; background: var(--onyx-dark); border-radius: 8px; border-left: 4px solid #0f915a;">
+                                <h4 style="margin-bottom: 0.5rem;">{{ assignment.admin_user.user.username }}</h4>
+                                <p style="color: var(--onyx-text-secondary); font-size: 0.9rem;">
+                                    Event: {{ assignment.event.event_name|default:"N/A" }} | 
+                                    Assigned: {{ assignment.assigned_at|date:"M d, Y" }}
+                                </p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="color: var(--onyx-text-secondary);">No admins appointed yet. <a href="{% url 'manage_admins' %}" style="color: var(--gold);">Generate admin credentials</a> to get started.</p>
+                {% endif %}
+            </div>
+            
+        {% elif user_profile.is_admin %}
+            <!-- Admin Dashboard - Can see only their assigned events -->
+            <div style="background: var(--onyx-card); padding: 3rem; border-radius: 16px; margin-bottom: 2rem; box-shadow: 0 25px 50px rgba(97, 125, 152, 0.2);">
+                <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 1.5rem;">
+                    Admin Dashboard
+                </h2>
+                <p style="color: var(--onyx-text-secondary); margin-bottom: 2rem;">
+                    You have access to your assigned events. Click on an event to access the AI monitoring system.
+                </p>
+                
+                <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">Your Assigned Events</h3>
+                {% if assigned_events %}
+                    <div style="display: grid; gap: 1.5rem;">
+                        {% for event in assigned_events %}
+                            <div style="padding: 2rem; background: var(--onyx-dark); border-radius: 12px; border-left: 4px solid var(--gold);">
+                                <h4 style="font-size: 1.3rem; margin-bottom: 1rem;">{{ event.event_name }}</h4>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                                    <div>
+                                        <div style="font-size: 0.85rem; color: var(--onyx-text-secondary); margin-bottom: 0.25rem;">Event Type</div>
+                                        <div style="font-weight: 600;">{{ event.get_event_type_display }}</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 0.85rem; color: var(--onyx-text-secondary); margin-bottom: 0.25rem;">Estimated Crowd</div>
+                                        <div style="font-weight: 600;">{{ event.estimated_crowd }}</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 0.85rem; color: var(--onyx-text-secondary); margin-bottom: 0.25rem;">Event Date</div>
+                                        <div style="font-weight: 600;">{{ event.event_date|date:"M d, Y"|default:"TBD" }}</div>
+                                    </div>
+                                </div>
+                                <a href="/streamlit-ai/" style="display: inline-block; padding: 0.75rem 2rem; background: var(--gold); color: var(--onyx-darker); text-decoration: none; border-radius: 8px; font-weight: 600;">
+                                    Access AI Monitoring System
+                                </a>
+                            </div>
+                        {% endfor %}
+        </div>
+                {% else %}
+                    <p style="color: var(--onyx-text-secondary); padding: 2rem; text-align: center; background: var(--onyx-dark); border-radius: 8px;">
+                        No events assigned yet. Contact your Sub Superadmin for event assignments.
+                    </p>
+                {% endif %}
+        </div>
+            
+        {% else %}
+            <!-- Regular User Dashboard -->
+            <div style="background: var(--onyx-card); padding: 3rem; border-radius: 16px; box-shadow: 0 25px 50px rgba(97, 125, 152, 0.2); text-align: center;">
+                <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 1rem;">
+                    Complete Your Registration
+                </h2>
+                <p style="color: var(--onyx-text-secondary); margin-bottom: 2rem; font-size: 1.1rem;">
+                    Complete your event registration to become a Sub Superadmin and start managing your events.
+                </p>
+                <a href="{% url 'products_services' %}" style="display: inline-block; padding: 1rem 2rem; background: var(--gold); color: var(--onyx-darker); text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 1.1rem;">
+                    Get Started
+                </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>

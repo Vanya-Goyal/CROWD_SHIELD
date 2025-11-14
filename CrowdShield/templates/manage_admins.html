@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Admins - CrowdShield</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --onyx-dark: #f3f5f8;
+            --onyx-darker: #ffffff;
+            --onyx-card: #ffffff;
+            --onyx-accent: #e5e9f0;
+            --onyx-light: #cbd5e1;
+            --onyx-text: #1f2933;
+            --onyx-text-secondary: #52606d;
+            --gold: #c69214;
+            --gold-light: #f6e1a4;
+            --success: #0f915a;
+            --danger: #d64545;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--onyx-dark);
+            color: var(--onyx-text);
+            line-height: 1.6;
+        }
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(203, 213, 225, 0.6);
+            z-index: 1000;
+            padding: 1.5rem 0;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        .logo {
+            font-family: 'Public Sans', sans-serif;
+            font-weight: 600;
+            font-size: 1.5rem;
+        }
+        .logo span {
+            color: var(--gold);
+        }
+        .nav-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        .btn {
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: var(--gold);
+            color: var(--onyx-darker);
+            font-weight: 600;
+        }
+        .btn-secondary {
+            color: var(--onyx-text);
+            border: 1px solid rgba(149, 163, 186, 0.5);
+            background: transparent;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--onyx-light);
+        }
+        th {
+            font-weight: 600;
+            color: var(--onyx-text);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">CrowdShield</div>
+            <div class="nav-actions">
+                <a href="{% url 'dashboard' %}" class="btn btn-secondary">Dashboard</a>
+                <a href="{% url 'logout' %}" class="btn btn-secondary">Logout</a>
+            </div>
+        </nav>
+    </header>
+    
+<div style="min-height: 100vh; padding-top: 100px; background: var(--onyx-dark);">
+    <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 4rem 2rem;">
+        <h1 style="font-family: 'Playfair Display', serif; font-size: 3rem; margin-bottom: 2rem; text-align: center;">
+            Manage Admins
+        </h1>
+        <p style="text-align: center; color: var(--onyx-text-secondary); margin-bottom: 4rem; font-size: 1.2rem;">
+            Generate Admin credentials (ID + Code) for your event admins
+        </p>
+        
+        <!-- Generate New Admin Credential -->
+        <div style="background: var(--onyx-card); padding: 3rem; border-radius: 16px; margin-bottom: 3rem; box-shadow: 0 25px 50px rgba(97, 125, 152, 0.2);">
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 1.5rem;">Generate Admin Credentials</h2>
+            <form id="generateCredentialForm">
+                {% csrf_token %}
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--onyx-text);">Select Event (Optional)</label>
+                    <select id="eventSelect" name="event_id" style="width: 100%; padding: 1rem; border: 2px solid var(--onyx-light); border-radius: 8px; font-size: 1rem;">
+                        <option value="">All Events</option>
+                        {% for event in events %}
+                            <option value="{{ event.id }}">{{ event.event_name }} - {{ event.get_event_type_display }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn" style="padding: 1rem 2rem; background: var(--gold); color: var(--onyx-darker); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 1rem;">
+                    Generate Admin ID & Code
+                </button>
+            </form>
+            
+            <!-- Generated Credential Display -->
+            <div id="credentialDisplay" style="display: none; margin-top: 2rem; padding: 1.5rem; background: rgba(198, 146, 20, 0.1); border: 2px solid var(--gold); border-radius: 8px;">
+                <h3 style="margin-bottom: 1rem; color: var(--gold);">Generated Credentials</h3>
+                <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                    <p style="margin-bottom: 0.5rem;"><strong>Admin ID:</strong> <span id="displayAdminId" style="font-family: monospace; font-size: 1.1rem; color: var(--onyx-text);"></span></p>
+                    <p><strong>Admin Code:</strong> <span id="displayAdminCode" style="font-family: monospace; font-size: 1.1rem; color: var(--onyx-text);"></span></p>
+                </div>
+                <p style="font-size: 0.9rem; color: var(--onyx-text-secondary);">
+                    Share these credentials with your admin. They can use these to login at <a href="{% url 'admin_login' %}" style="color: var(--gold);">Admin Login</a> page.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Generated Credentials List -->
+        <div style="background: var(--onyx-card); padding: 3rem; border-radius: 16px; margin-bottom: 3rem; box-shadow: 0 25px 50px rgba(97, 125, 152, 0.2);">
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 1.5rem;">Generated Credentials</h2>
+            <div id="credentialsList">
+                {% if admin_credentials %}
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid var(--onyx-light);">
+                                <th style="padding: 1rem; text-align: left; font-weight: 600;">Admin ID</th>
+                                <th style="padding: 1rem; text-align: left; font-weight: 600;">Code</th>
+                                <th style="padding: 1rem; text-align: left; font-weight: 600;">Event</th>
+                                <th style="padding: 1rem; text-align: left; font-weight: 600;">Status</th>
+                                <th style="padding: 1rem; text-align: left; font-weight: 600;">Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for credential in admin_credentials %}
+                                <tr style="border-bottom: 1px solid var(--onyx-light);">
+                                    <td style="padding: 1rem; font-family: monospace;">{{ credential.admin_id }}</td>
+                                    <td style="padding: 1rem; font-family: monospace;">{{ credential.admin_code }}</td>
+                                    <td style="padding: 1rem;">{{ credential.event.event_name|default:"N/A" }}</td>
+                                    <td style="padding: 1rem;">
+                                        {% if credential.is_used %}
+                                            <span style="color: #0f915a; font-weight: 600;">Used</span>
+                                        {% else %}
+                                            <span style="color: var(--gold); font-weight: 600;">Active</span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="padding: 1rem;">{{ credential.created_at|date:"M d, Y" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p style="color: var(--onyx-text-secondary); text-align: center; padding: 2rem;">
+                        No admin credentials generated yet. Generate one above to get started.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Appointed Admins List -->
+        <div style="background: var(--onyx-card); padding: 3rem; border-radius: 16px; box-shadow: 0 25px 50px rgba(97, 125, 152, 0.2);">
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 1.5rem;">Appointed Admins</h2>
+            {% if appointed_admins %}
+                <div style="display: grid; gap: 1.5rem;">
+                    {% for assignment in appointed_admins %}
+                        <div style="padding: 1.5rem; background: var(--onyx-dark); border-radius: 8px; border: 1px solid var(--onyx-light);">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <h3 style="margin-bottom: 0.5rem; color: var(--onyx-text);">{{ assignment.admin_user.user.username }}</h3>
+                                    <p style="color: var(--onyx-text-secondary); font-size: 0.9rem;">
+                                        Event: {{ assignment.event.event_name|default:"N/A" }}<br>
+                                        Assigned: {{ assignment.assigned_at|date:"M d, Y" }}
+                                    </p>
+                                </div>
+                                <div>
+                                    <span style="padding: 0.5rem 1rem; background: rgba(15, 145, 90, 0.1); color: #0f915a; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">
+                                        Active
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: var(--onyx-text-secondary); text-align: center; padding: 2rem;">
+                    No admins appointed yet. Generate credentials and share them with your admins.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('generateCredentialForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const credentialDisplay = document.getElementById('credentialDisplay');
+        
+        submitBtn.textContent = 'Generating...';
+        submitBtn.disabled = true;
+        
+        try {
+            const response = await fetch('{% url "generate_admin_credential" %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                document.getElementById('displayAdminId').textContent = data.admin_id;
+                document.getElementById('displayAdminCode').textContent = data.admin_code;
+                credentialDisplay.style.display = 'block';
+                
+                // Reload page after 2 seconds to show new credential in list
+                setTimeout(() => {
+                    window.location.reload();
+                }, 2000);
+            } else {
+                alert('Error: ' + data.message);
+                submitBtn.textContent = 'Generate Admin ID & Code';
+                submitBtn.disabled = false;
+            }
+        } catch (error) {
+            alert('An error occurred. Please try again.');
+            submitBtn.textContent = 'Generate Admin ID & Code';
+            submitBtn.disabled = false;
+        }
+    });
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+</div>
+</body>
+</html>
+

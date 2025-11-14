@@ -1,0 +1,31 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.home, name='home'),
+    path('login/', views.login_view, name='login'),
+    path('admin-login/', views.admin_login, name='admin_login'),
+    path('superadmin-login/', views.superadmin_login, name='superadmin_login'),
+    path('signup/', views.signup_view, name='signup'),
+    path('api/signup/', views.signup_api, name='signup_api'),
+    path('api/login/', views.login_api, name='login_api'),
+    path('api/admin-login/', views.admin_login_api, name='admin_login_api'),
+    path('dashboard/', views.dashboard, name='dashboard'),
+    path('products-services/', views.products_services, name='products_services'),
+    path('event-registration/', views.event_registration, name='event_registration'),
+    path('event-details/', views.event_details, name='event_details'),
+    path('manage-admins/', views.manage_admins, name='manage_admins'),
+    path('generate-admin-credential/', views.generate_admin_credential, name='generate_admin_credential'),
+    path('admin-panel/', views.admin_panel, name='admin_panel'),
+    path('complete-subhead-details/', views.complete_subhead_details, name='complete_subhead_details'),
+    path('api/subheads/', views.subheads_api, name='subheads_api'),
+    path('api/subheads/<int:subhead_id>/', views.subheads_api, name='subhead_detail_api'),
+    path('subhead-login/', views.subhead_login, name='subhead_login'),
+    path('api/subhead-login/', views.subhead_login_api, name='subhead_login_api'),
+    path('subhead-dashboard/', views.subhead_dashboard, name='subhead_dashboard'),
+    path('subhead-logout/', views.subhead_logout, name='subhead_logout'),
+    path('event-dashboard/', views.event_dashboard, name='event_dashboard'),
+    path('api/analytics/', views.analytics_api, name='analytics_api'),
+    path('api/save-analytics/', views.save_analytics, name='save_analytics'),
+    path('logout/', views.logout_view, name='logout'),
+]

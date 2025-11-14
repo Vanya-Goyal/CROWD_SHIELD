@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Dashboard - CrowdShield</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        :root {
+            --onyx-dark: #f3f5f8;
+            --onyx-darker: #ffffff;
+            --onyx-card: #ffffff;
+            --onyx-accent: #e5e9f0;
+            --onyx-light: #cbd5e1;
+            --onyx-text: #1f2933;
+            --onyx-text-secondary: #52606d;
+            --gold: #c69214;
+            --gold-light: #f6e1a4;
+            --success: #0f915a;
+            --danger: #d64545;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--onyx-dark);
+            color: var(--onyx-text);
+            line-height: 1.6;
+        }
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 280px;
+            background: var(--onyx-card);
+            border-right: 1px solid var(--onyx-accent);
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .sidebar-header {
+            padding: 0 2rem 2rem;
+            border-bottom: 1px solid var(--onyx-accent);
+            margin-bottom: 2rem;
+        }
+        .sidebar-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+        .sidebar-nav {
+            padding: 0 1rem;
+        }
+        .nav-item {
+            padding: 1rem 1.5rem;
+            margin: 0.5rem 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--onyx-text);
+            text-decoration: none;
+            display: block;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: var(--onyx-dark);
+            color: var(--gold);
+        }
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+        }
+        .header {
+            background: var(--onyx-card);
+            padding: 1.5rem 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .event-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .info-card {
+            background: var(--onyx-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .info-card h3 {
+            font-size: 0.9rem;
+            color: var(--onyx-text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .info-card p {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--onyx-text);
+        }
+        .video-section {
+            background: var(--onyx-card);
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 aspect ratio */
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .video-container iframe,
+        .video-container video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .analytics-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .analytics-card {
+            background: var(--onyx-card);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .analytics-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            color: var(--onyx-text);
+        }
+        .heatmap-container {
+            width: 100%;
+            height: 400px;
+            background: var(--onyx-dark);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        #heatmapCanvas {
+            width: 100%;
+            height: 100%;
+        }
+        .alert-item {
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            background: rgba(214, 69, 69, 0.1);
+            border-radius: 8px;
+            border-left: 3px solid var(--danger);
+        }
+        .alert-item.medium {
+            background: rgba(255, 193, 7, 0.1);
+            border-left-color: #ffc107;
+        }
+        .alert-item p {
+            margin: 0;
+            color: var(--onyx-text);
+            font-weight: 500;
+        }
+        .alert-item .alert-time {
+            font-size: 0.85rem;
+            color: var(--onyx-text-secondary);
+            margin-top: 0.25rem;
+        }
+        .chart-container {
+            position: relative;
+            height: 400px;
+        }
+        .btn {
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: var(--gold);
+            color: var(--onyx-darker);
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background: #b88212;
+        }
+        .subhead-section {
+            background: var(--onyx-card);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .subhead-list {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .subhead-item {
+            padding: 1rem;
+            background: var(--onyx-dark);
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .analytics-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>CrowdShield</h2>
+                <p style="color: var(--onyx-text-secondary); font-size: 0.9rem;">Event Dashboard</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#overview" class="nav-item active">Overview</a>
+                <a href="#live-stream" class="nav-item">Live Stream</a>
+                <a href="#analytics" class="nav-item">Analytics</a>
+                <a href="#subheads" class="nav-item">Subheads</a>
+                <a href="{% url 'admin_panel' %}" class="nav-item">Manage Subheads</a>
+                <a href="{% url 'dashboard' %}" class="nav-item">Main Dashboard</a>
+                <a href="{% url 'logout' %}" class="nav-item">Logout</a>
+            </nav>
+        </div>
+        
+        <div class="main-content">
+            <div class="header">
+                <h1>{{ event.event_name|default:"Event Dashboard" }}</h1>
+                <p style="color: var(--onyx-text-secondary);">
+                    {% if form_submission %}
+                        {{ form_submission.location }} • {{ form_submission.event_date|date:"F d, Y" }}
+                    {% endif %}
+                </p>
+            </div>
+            
+            <div class="event-info">
+                <div class="info-card">
+                    <h3>Event Type</h3>
+                    <p>{{ event.get_event_type_display }}</p>
+                </div>
+                <div class="info-card">
+                    <h3>Estimated Crowd</h3>
+                    <p>{{ event.estimated_crowd|default:"N/A" }}</p>
+                </div>
+                <div class="info-card">
+                    <h3>Admins Needed</h3>
+                    <p>{{ event.number_of_admins|default:"N/A" }}</p>
+                </div>
+                <div class="info-card">
+                    <h3>Current Count</h3>
+                    <p id="currentCount">0</p>
+                </div>
+                <div class="info-card">
+                    <h3>Threshold</h3>
+                    <p id="thresholdValue">{{ event.threshold|default:event.estimated_crowd }}</p>
+                </div>
+            </div>
+            
+            <!-- Alerts Section -->
+            <div id="alertsContainer" style="display: none; margin-bottom: 2rem;">
+                <div class="analytics-card" style="border-left: 4px solid var(--danger);">
+                    <h3 style="color: var(--danger); margin-bottom: 1rem;">
+                        <i class="fas fa-exclamation-triangle"></i> Active Alerts
+                    </h3>
+                    <div id="alertsList"></div>
+                </div>
+            </div>
+            
+            <div id="live-stream" class="video-section">
+                <h2 style="margin-bottom: 1rem; font-family: 'Playfair Display', serif;">Live Camera Stream</h2>
+                <div class="video-container">
+                    <iframe id="streamlitFrame" src="http://localhost:8501?event_id={{ event.id }}" frameborder="0" allowfullscreen></iframe>
+                </div>
+                <p style="margin-top: 1rem; color: var(--onyx-text-secondary); font-size: 0.9rem;">
+                    Note: Make sure Streamlit server is running on port 8501. Event ID: <strong>{{ event.id }}</strong> is automatically passed to Streamlit.
+                </p>
+            </div>
+            
+            <div id="analytics" class="analytics-section">
+                <div class="analytics-card">
+                    <h3>Crowd Density Heatmap</h3>
+                    <div class="heatmap-container" id="heatmapContainer">
+                        <canvas id="heatmapCanvas"></canvas>
+                    </div>
+                    <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--onyx-text-secondary); text-align: center;">
+                        Red areas indicate high density • Blue areas indicate low density
+                    </p>
+                </div>
+                <div class="analytics-card">
+                    <h3>Hourly Population Density</h3>
+                    <div class="chart-container">
+                        <canvas id="hourlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="subheads" class="subhead-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2 style="font-family: 'Playfair Display', serif;">Subheads</h2>
+                    <a href="{% url 'admin_panel' %}" class="btn btn-primary">Add Subhead</a>
+                </div>
+                {% if subheads %}
+                    <div class="subhead-list">
+                        {% for subhead in subheads %}
+                            <div class="subhead-item">
+                                <div>
+                                    <strong>{{ subhead.name }}</strong>
+                                    <p style="color: var(--onyx-text-secondary); font-size: 0.9rem; margin-top: 0.25rem;">
+                                        {{ subhead.email }} • {{ subhead.area }}
+                                    </p>
+                                </div>
+                                <a href="/subhead-dashboard/?subhead_id={{ subhead.id }}" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                                    View Dashboard
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="color: var(--onyx-text-secondary); text-align: center; padding: 2rem;">
+                        No subheads added yet. <a href="{% url 'admin_panel' %}" style="color: var(--gold);">Add one now</a>.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const eventId = {{ event.id }};
+        let hourlyChart = null;
+        
+        // Initialize chart
+        function initChart() {
+            const ctx = document.getElementById('hourlyChart').getContext('2d');
+            hourlyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Population Count',
+                        data: [],
+                        borderColor: '#c69214',
+                        backgroundColor: 'rgba(198, 146, 20, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 750
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'People Count'
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Time'
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    },
+                    interaction: {
+                        mode: 'nearest',
+                        axis: 'x',
+                        intersect: false
+                    }
+                }
+            });
+        }
+        
+        // Load analytics data
+        let currentThreshold = null;
+        
+        async function loadAnalytics() {
+            try {
+                const response = await fetch(`/api/analytics/?event_id=${eventId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Update threshold value
+                    currentThreshold = data.threshold;
+                    document.getElementById('thresholdValue').textContent = currentThreshold || 'N/A';
+                    
+                    // Update current count
+                    document.getElementById('currentCount').textContent = data.latest_count;
+                    
+                    // Update count color based on threshold
+                    const countElement = document.getElementById('currentCount');
+                    if (currentThreshold && data.latest_count > currentThreshold) {
+                        countElement.style.color = 'var(--danger)';
+                        countElement.style.fontWeight = '700';
+                    } else if (currentThreshold && data.latest_count > currentThreshold * 0.8) {
+                        countElement.style.color = '#ffc107';
+                        countElement.style.fontWeight = '600';
+                    } else {
+                        countElement.style.color = 'var(--onyx-text)';
+                        countElement.style.fontWeight = '600';
+                    }
+                    
+                    // Update chart with threshold line
+                    if (hourlyChart && data.hourly_data && data.hourly_data.length > 0) {
+                        const labels = data.hourly_data.map(item => {
+                            const date = new Date(item.hour);
+                            return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                        });
+                        const counts = data.hourly_data.map(item => item.count);
+                        
+                        hourlyChart.data.labels = labels;
+                        hourlyChart.data.datasets[0].data = counts;
+                        
+                        // Update dataset color based on threshold
+                        const dataset = hourlyChart.data.datasets[0];
+                        if (currentThreshold) {
+                            // Color points based on threshold - create arrays for each point
+                            dataset.backgroundColor = counts.map(count => {
+                                if (count > currentThreshold) {
+                                    return 'rgba(214, 69, 69, 0.3)'; // Red for above threshold
+                                } else if (count > currentThreshold * 0.8) {
+                                    return 'rgba(255, 193, 7, 0.3)'; // Yellow for near threshold
+                                }
+                                return 'rgba(198, 146, 20, 0.1)'; // Default gold
+                            });
+                            
+                            // For border color, use array to color each segment
+                            dataset.borderColor = counts.map(count => {
+                                if (count > currentThreshold) {
+                                    return '#d64545'; // Red
+                                } else if (count > currentThreshold * 0.8) {
+                                    return '#ffc107'; // Yellow
+                                }
+                                return '#c69214'; // Gold
+                            });
+                            
+                            // Add or update threshold line
+                            const thresholdIndex = hourlyChart.data.datasets.findIndex(d => d.label === 'Threshold');
+                            if (thresholdIndex === -1) {
+                                hourlyChart.data.datasets.push({
+                                    label: 'Threshold (' + currentThreshold + ')',
+                                    data: new Array(labels.length).fill(currentThreshold),
+                                    borderColor: '#d64545',
+                                    borderWidth: 2,
+                                    borderDash: [5, 5],
+                                    fill: false,
+                                    pointRadius: 0,
+                                    pointHoverRadius: 0,
+                                    tension: 0,
+                                    spanGaps: true
+                                });
+                            } else {
+                                hourlyChart.data.datasets[thresholdIndex].data = new Array(labels.length).fill(currentThreshold);
+                                hourlyChart.data.datasets[thresholdIndex].label = 'Threshold (' + currentThreshold + ')';
+                            }
+                        } else {
+                            // Remove threshold line if no threshold
+                            const thresholdIndex = hourlyChart.data.datasets.findIndex(d => d.label && d.label.startsWith('Threshold'));
+                            if (thresholdIndex !== -1) {
+                                hourlyChart.data.datasets.splice(thresholdIndex, 1);
+                            }
+                        }
+                        
+                        hourlyChart.update('none'); // 'none' mode for smoother updates
+                    }
+                    
+                    // Update heatmap (always call, even if no density_map, to show synthetic heatmap)
+                    updateHeatmap(data.density_map || null, data.latest_count, currentThreshold);
+                    
+                    // Update alerts
+                    if (data.alerts && data.alerts.length > 0) {
+                        displayAlerts(data.alerts);
+                    } else {
+                        document.getElementById('alertsContainer').style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+        
+        // Update heatmap with threshold-based coloring
+        function updateHeatmap(densityData, currentCount, threshold) {
+            const canvas = document.getElementById('heatmapCanvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const container = document.getElementById('heatmapContainer');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            
+            canvas.width = width;
+            canvas.height = height;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // If no density data, create a synthetic heatmap based on crowd count and threshold
+            if (!densityData || !Array.isArray(densityData) || densityData.length === 0) {
+                // Generate synthetic heatmap based on current count vs threshold
+                const gridSize = 20; // 20x20 grid
+                const cellWidth = width / gridSize;
+                const cellHeight = height / gridSize;
+                
+                // Create a gradient pattern based on threshold
+                const thresholdRatio = threshold && currentCount > 0 ? currentCount / threshold : 0;
+                
+                for (let i = 0; i < gridSize; i++) {
+                    for (let j = 0; j < gridSize; j++) {
+                        // Create a pattern with higher density in center
+                        const centerX = gridSize / 2;
+                        const centerY = gridSize / 2;
+                        const distFromCenter = Math.sqrt(Math.pow(i - centerX, 2) + Math.pow(j - centerY, 2));
+                        const maxDist = Math.sqrt(Math.pow(centerX, 2) + Math.pow(centerY, 2));
+                        const normalizedDist = 1 - (distFromCenter / maxDist);
+                        
+                        // Scale by threshold ratio
+                        const density = normalizedDist * thresholdRatio;
+                        
+                        // Color based on threshold
+                        let color;
+                        if (threshold && density > 0.9) {
+                            // Above threshold - red
+                            color = `rgb(220, 53, 69)`;
+                        } else if (threshold && density > 0.7) {
+                            // Near threshold - orange
+                            const ratio = (density - 0.7) / 0.2;
+                            color = `rgb(${255}, ${Math.floor(165 - ratio * 100)}, 0)`;
+                        } else if (threshold && density > 0.5) {
+                            // Approaching threshold - yellow
+                            const ratio = (density - 0.5) / 0.2;
+                            color = `rgb(255, ${Math.floor(200 + ratio * 55)}, 0)`;
+                        } else {
+                            // Below threshold - blue to green
+                            const ratio = density / 0.5;
+                            color = `rgb(0, ${Math.floor(100 + ratio * 100)}, ${Math.floor(200 - ratio * 100)})`;
+                        }
+                        
+                        ctx.fillStyle = color;
+                        ctx.fillRect(j * cellWidth, i * cellHeight, cellWidth, cellHeight);
+                    }
+                }
+                
+                // Add legend
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+                ctx.fillRect(10, height - 90, 250, 80);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '12px Inter';
+                ctx.fillText('Synthetic Density Heatmap', 15, height - 75);
+                ctx.fillText(`Current: ${currentCount || 0} | Threshold: ${threshold || 'N/A'}`, 15, height - 55);
+                ctx.fillText('Red: Above Threshold | Yellow: Near | Blue: Safe', 15, height - 35);
+                ctx.fillText('Waiting for actual density data from camera...', 15, height - 15);
+                return;
+            }
+            
+            // Process actual density data
+            let rows = densityData.length;
+            let cols = densityData[0] ? densityData[0].length : 0;
+            
+            if (rows === 0 || cols === 0) {
+                ctx.fillStyle = '#f3f5f8';
+                ctx.fillRect(0, 0, width, height);
+                ctx.fillStyle = '#52606d';
+                ctx.font = '16px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('Invalid density data format', width / 2, height / 2);
+                return;
+            }
+            
+            // Downsample if density map is too large for performance
+            const maxResolution = 50; // Maximum resolution for heatmap
+            let sampleRate = 1;
+            if (rows > maxResolution || cols > maxResolution) {
+                sampleRate = Math.ceil(Math.max(rows, cols) / maxResolution);
+                rows = Math.floor(rows / sampleRate);
+                cols = Math.floor(cols / sampleRate);
+            }
+            
+            // Find min and max density values (with downsampling if needed)
+            let minDensity = Infinity;
+            let maxDensity = -Infinity;
+            let densitySum = 0;
+            let cellCount = 0;
+            
+            for (let i = 0; i < rows; i++) {
+                for (let j = 0; j < cols; j++) {
+                    const sourceI = i * sampleRate;
+                    const sourceJ = j * sampleRate;
+                    if (sourceI < densityData.length && sourceJ < densityData[sourceI].length) {
+                        const val = parseFloat(densityData[sourceI][sourceJ]) || 0;
+                        if (val < minDensity) minDensity = val;
+                        if (val > maxDensity) maxDensity = val;
+                        densitySum += val;
+                        cellCount++;
+                    }
+                }
+            }
+            
+            // Calculate average density per cell
+            const avgDensity = cellCount > 0 ? densitySum / cellCount : 0;
+            const densityRange = maxDensity - minDensity;
+            const cellWidth = width / cols;
+            const cellHeight = height / rows;
+            
+            // Calculate threshold-based density value
+            // If we have a threshold and current count, estimate what density value represents the threshold
+            let thresholdDensityValue = null;
+            if (threshold && currentCount > 0 && densitySum > 0) {
+                // Estimate: threshold density = (threshold / currentCount) * average density
+                // This gives us a density value that represents the threshold level
+                thresholdDensityValue = (threshold / currentCount) * avgDensity;
+            } else if (threshold && maxDensity > 0) {
+                // Fallback: use a percentage of max density
+                thresholdDensityValue = maxDensity * 0.7; // 70% of max as threshold indicator
+            }
+            
+            // Draw heatmap with threshold-based coloring
+            for (let i = 0; i < rows; i++) {
+                for (let j = 0; j < cols; j++) {
+                    const sourceI = i * sampleRate;
+                    const sourceJ = j * sampleRate;
+                    let density = 0;
+                    if (sourceI < densityData.length && sourceJ < densityData[sourceI].length) {
+                        density = parseFloat(densityData[sourceI][sourceJ]) || 0;
+                    }
+                    const normalized = densityRange > 0 ? (density - minDensity) / densityRange : 0;
+                    
+                    // Color based on threshold
+                    let color;
+                    if (thresholdDensityValue !== null) {
+                        const densityRatio = density / thresholdDensityValue;
+                        
+                        if (densityRatio >= 1.0) {
+                            // Above threshold - red
+                            const intensity = Math.min(densityRatio / 1.5, 1.0);
+                            const r = 220;
+                            const g = Math.max(0, 53 - intensity * 53);
+                            const b = Math.max(0, 69 - intensity * 69);
+                            color = `rgb(${r}, ${g}, ${b})`;
+                        } else if (densityRatio >= 0.8) {
+                            // Near threshold (80-100%) - orange to red
+                            const ratio = (densityRatio - 0.8) / 0.2;
+                            const r = 255;
+                            const g = Math.floor(165 - ratio * 112);
+                            const b = 0;
+                            color = `rgb(${r}, ${g}, ${b})`;
+                        } else if (densityRatio >= 0.6) {
+                            // Approaching threshold (60-80%) - yellow to orange
+                            const ratio = (densityRatio - 0.6) / 0.2;
+                            const r = 255;
+                            const g = Math.floor(200 + ratio * 55);
+                            const b = 0;
+                            color = `rgb(${r}, ${g}, ${b})`;
+                        } else if (densityRatio >= 0.4) {
+                            // Moderate (40-60%) - light green to yellow
+                            const ratio = (densityRatio - 0.4) / 0.2;
+                            const r = Math.floor(144 + ratio * 111);
+                            const g = 238;
+                            const b = Math.floor(144 - ratio * 144);
+                            color = `rgb(${r}, ${g}, ${b})`;
+                        } else {
+                            // Low density (below 40%) - blue to green
+                            const ratio = densityRatio / 0.4;
+                            const r = 0;
+                            const g = Math.floor(100 + ratio * 100);
+                            const b = Math.floor(200 - ratio * 100);
+                            color = `rgb(${r}, ${g}, ${b})`;
+                        }
+                    } else {
+                        // No threshold - use normalized gradient
+                        const r = Math.floor(normalized * 255);
+                        const g = Math.floor((1 - normalized) * 255);
+                        const b = 100;
+                        color = `rgb(${r}, ${g}, ${b})`;
+                    }
+                    
+                    ctx.fillStyle = color;
+                    ctx.fillRect(j * cellWidth, i * cellHeight, cellWidth, cellHeight);
+                }
+            }
+            
+            // Add legend with threshold info
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+            ctx.fillRect(10, height - 100, 280, 90);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '12px Inter';
+            ctx.fillText('Crowd Density Heatmap', 15, height - 85);
+            if (threshold) {
+                ctx.fillText(`Threshold: ${threshold} people | Current: ${currentCount || 0}`, 15, height - 65);
+            } else {
+                ctx.fillText(`Current Count: ${currentCount || 0}`, 15, height - 65);
+            }
+            ctx.fillText('🔴 Red: Above Threshold | 🟠 Orange: Near Threshold', 15, height - 45);
+            ctx.fillText('🟡 Yellow: Approaching | 🟢 Green/Blue: Safe', 15, height - 25);
+        }
+        
+        // Display alerts
+        function displayAlerts(alerts) {
+            const container = document.getElementById('alertsContainer');
+            const alertsList = document.getElementById('alertsList');
+            
+            if (!alerts || alerts.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+            
+            container.style.display = 'block';
+            alertsList.innerHTML = '';
+            
+            alerts.forEach(alert => {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert-item ${alert.severity}`;
+                
+                const time = alert.timestamp ? new Date(alert.timestamp).toLocaleTimeString() : 'Just now';
+                
+                let icon = 'fa-info-circle';
+                if (alert.severity === 'high') {
+                    icon = 'fa-exclamation-circle';
+                } else if (alert.severity === 'medium') {
+                    icon = 'fa-exclamation-triangle';
+                }
+                
+                alertDiv.innerHTML = `
+                    <p>
+                        <i class="fas ${icon}"></i> ${alert.message}
+                    </p>
+                    <div class="alert-time">${time}</div>
+                `;
+                
+                alertsList.appendChild(alertDiv);
+            });
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initChart();
+            loadAnalytics();
+            
+            // Refresh analytics every 10 seconds for real-time updates
+            setInterval(loadAnalytics, 10000);
+            
+            // Also refresh heatmap on window resize
+            let resizeTimeout;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(function() {
+                    loadAnalytics();
+                }, 250);
+            });
+        });
+        
+        // Smooth scroll for navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                if (this.getAttribute('href').startsWith('#')) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    const target = document.getElementById(targetId);
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+

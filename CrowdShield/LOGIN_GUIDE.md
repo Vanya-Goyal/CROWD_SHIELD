@@ -1,0 +1,222 @@
+# Login Guide - CrowdShield Platform
+
+This guide explains how different user types can log in and access their dashboards.
+
+## User Types
+
+1. **Super Admin** - Platform administrators with full access
+2. **Sub Superadmin** - Event organizers who purchase services
+3. **Admin** - Appointed by Sub Superadmins to manage events
+4. **Subhead** - Area managers appointed by Sub Superadmins
+
+---
+
+## 1. Super Admin Login
+
+### How to Create a Super Admin Account
+
+First, create a super admin account using the management command:
+
+```bash
+cd thapar_hakathon/crowdsafe
+python manage.py create_superadmin --username superadmin --email admin@crowdshield.com --password your_password
+```
+
+Or without password (will generate one):
+
+```bash
+python manage.py create_superadmin --username superadmin
+```
+
+### How Super Admins Log In
+
+**Option 1: Using Home Page Login Modal**
+1. Go to the home page (`/`)
+2. Click the "Login" button in the header
+3. Enter your username and password
+4. Click "Login"
+5. You'll be redirected to `/dashboard/`
+
+**Option 2: Direct Login URL**
+- Use the regular login API: `/api/login/`
+- Or create a dedicated superadmin login page (see below)
+
+### Super Admin Dashboard Access
+
+After login, super admins can:
+- Access main dashboard at `/dashboard/`
+- View all events, sub superadmins, admins, and subheads
+- Click "View Dashboard" on any subhead to access their individual dashboard
+- See system-wide statistics
+
+**Dashboard URL:** `/dashboard/`
+
+---
+
+## 2. Admin Login
+
+### How Admins Get Credentials
+
+1. Sub Superadmin generates admin credentials in the "Manage Admins" section
+2. Admin receives:
+   - **Admin ID** (format: `ADMIN-XXXXX`)
+   - **Admin Code** (12-character alphanumeric)
+
+### How Admins Log In
+
+1. Go to `/admin-login/`
+2. Enter your **Admin ID** (e.g., `ADMIN-12345`)
+3. Enter your **Admin Code**
+4. Click "Login as Admin"
+5. First-time login will create your account automatically
+6. You'll be redirected to `/dashboard/`
+
+**Login URL:** `/admin-login/`
+
+### Admin Dashboard Access
+
+After login, admins can:
+- View their assigned events
+- Access AI monitoring system for assigned events
+- See event details and statistics
+
+**Dashboard URL:** `/dashboard/`
+
+---
+
+## 3. Subhead Login
+
+### How Subheads Get Credentials
+
+1. Sub Superadmin adds subhead in "Admin Panel" (`/admin-panel/`)
+2. System generates:
+   - **Login ID** (format: `SUB-XXXXXX`)
+   - **Password** (12-character, shown once)
+3. Sub Superadmin shares these credentials with the subhead
+4. Sub Superadmin also shares their **Superadmin ID** (optional, for verification)
+
+### How Subheads Log In
+
+1. Go to `/subhead-login/`
+2. Enter your **Login ID** (e.g., `SUB-ABC123`)
+3. Enter your **Password**
+4. (Optional) Check "I have a Superadmin ID" and enter the Superadmin ID
+5. Click "Login"
+6. You'll be redirected to `/subhead-dashboard/`
+
+**Login URL:** `/subhead-login/`
+
+### Subhead Dashboard Access
+
+After login, subheads can:
+- View live camera stream
+- See heatmap visualization
+- View hourly population density charts
+- Access event information
+
+**Dashboard URL:** `/subhead-dashboard/`
+
+---
+
+## 4. Sub Superadmin Login
+
+### How Sub Superadmins Get Access
+
+1. User signs up and purchases service
+2. Completes event registration form
+3. Completes event details form
+4. Automatically promoted to Sub Superadmin role
+5. Receives unique **Superadmin ID** (format: `SUPER-XXXXXXXX`)
+
+### How Sub Superadmins Log In
+
+1. Go to the home page (`/`)
+2. Click "Login" button
+3. Enter username and password (from signup)
+4. Click "Login"
+5. You'll be redirected to `/dashboard/` or `/event-dashboard/` after form completion
+
+### Sub Superadmin Dashboard Access
+
+After login, Sub Superadmins can:
+- Access event dashboard at `/event-dashboard/` (after form completion)
+- View live stream, heatmap, and analytics
+- Manage subheads via "Manage Subheads" button
+- Generate admin credentials
+- View all their events and admins
+
+**Dashboard URLs:**
+- Main dashboard: `/dashboard/`
+- Event dashboard: `/event-dashboard/`
+
+---
+
+## Quick Reference
+
+| User Type | Login Method | Login URL | Dashboard URL |
+|-----------|-------------|-----------|---------------|
+| Super Admin | Username + Password | `/` (home page login) | `/dashboard/` |
+| Sub Superadmin | Username + Password | `/` (home page login) | `/event-dashboard/` |
+| Admin | Admin ID + Code | `/admin-login/` | `/dashboard/` |
+| Subhead | Login ID + Password (+ Superadmin ID) | `/subhead-login/` | `/subhead-dashboard/` |
+
+---
+
+## Troubleshooting
+
+### Super Admin Can't Login
+- Verify account exists: `python manage.py create_superadmin --username your_username`
+- Check username and password are correct
+- Ensure UserProfile has `role='superadmin'`
+
+### Admin Can't Login
+- Verify Admin ID and Code are correct (case-sensitive)
+- Check credentials were generated by Sub Superadmin
+- Ensure credentials haven't expired
+
+### Subhead Can't Login
+- Verify Login ID and Password are correct
+- If using Superadmin ID, ensure it matches the Sub Superadmin's ID
+- Check subhead account is active
+
+### Dashboard Not Showing Correct Content
+- Verify user profile role is set correctly
+- Check user is logged in: `request.user.is_authenticated`
+- Clear browser cache and cookies
+
+---
+
+## Security Notes
+
+1. **Super Admin IDs** are confidential and should only be shared with trusted subheads
+2. **Admin Codes** should be shared securely (not via email if possible)
+3. **Subhead Passwords** are shown only once - save them securely
+4. All passwords should be strong and unique
+5. In production, use HTTPS for all login pages
+
+---
+
+## Creating Test Accounts
+
+### Create Super Admin
+```bash
+python manage.py create_superadmin --username superadmin --password admin123
+```
+
+### Create Regular User (becomes Sub Superadmin after forms)
+- Use signup form on home page
+- Complete event registration
+- Complete event details form
+
+### Create Admin
+- Login as Sub Superadmin
+- Go to "Manage Admins"
+- Generate Admin credentials
+- Use Admin ID + Code to login
+
+### Create Subhead
+- Login as Sub Superadmin
+- Go to "Admin Panel" or "Manage Subheads"
+- Add new subhead
+- Use generated Login ID + Password to login
+

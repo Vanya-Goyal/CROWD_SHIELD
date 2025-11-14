@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Login - CrowdShield</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-container {
+            background: white;
+            border-radius: 16px;
+            padding: 3rem;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            border: 2px solid #c69214;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .login-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1f2933;
+            margin-bottom: 0.5rem;
+        }
+        .login-header .badge {
+            display: inline-block;
+            background: #c69214;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .login-header p {
+            color: #52606d;
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #1f2933;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s ease;
+        }
+        input:focus {
+            outline: none;
+            border-color: #c69214;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: #c69214;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            margin-top: 0.5rem;
+        }
+        .submit-btn:hover {
+            background: #b88212;
+        }
+        .submit-btn:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+        }
+        .error-message {
+            background: rgba(214, 69, 69, 0.1);
+            border: 1px solid #d64545;
+            color: #d64545;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+            font-size: 0.9rem;
+        }
+        .success-message {
+            background: rgba(15, 145, 90, 0.1);
+            border: 1px solid #0f915a;
+            color: #0f915a;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+            font-size: 0.9rem;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+        .back-link a {
+            color: #52606d;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .back-link a:hover {
+            color: #c69214;
+            text-decoration: underline;
+        }
+        .info-box {
+            background: #f3f5f8;
+            border-left: 4px solid #c69214;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+            color: #52606d;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>Super Admin Login</h1>
+            <span class="badge">Platform Administrator</span>
+            <p>Access the full system dashboard</p>
+        </div>
+        
+        <div class="info-box">
+            <strong>Note:</strong> Super admins use username and password authentication. If you don't have an account, contact the system administrator or use the management command to create one.
+        </div>
+        
+        <div id="errorMessage" class="error-message"></div>
+        <div id="successMessage" class="success-message"></div>
+        
+        <form id="superadminLoginForm">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="username">Username *</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter your username"
+                    required
+                    autocomplete="username"
+                />
+            </div>
+            <div class="form-group">
+                <label for="password">Password *</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                    autocomplete="current-password"
+                />
+            </div>
+            <button type="submit" class="submit-btn">Login as Super Admin</button>
+        </form>
+        
+        <div class="back-link">
+            <a href="{% url 'home' %}">← Back to Home</a> | 
+            <a href="{% url 'admin_login' %}">Admin Login</a> | 
+            <a href="{% url 'subhead_login' %}">Subhead Login</a>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('superadminLoginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+            const submitBtn = this.querySelector('.submit-btn');
+            
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+            
+            if (!username || !password) {
+                errorDiv.textContent = 'Please enter both username and password.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            submitBtn.textContent = 'Logging in...';
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/login/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Check if user is superadmin
+                    if (data.user_role === 'superadmin') {
+                        successDiv.textContent = data.message || 'Login successful! Redirecting...';
+                        successDiv.style.display = 'block';
+                        setTimeout(() => {
+                            window.location.href = '/dashboard/';
+                        }, 1000);
+                    } else {
+                        errorDiv.textContent = 'This login is for Super Admins only. Please use the regular login or appropriate login page.';
+                        errorDiv.style.display = 'block';
+                        submitBtn.textContent = 'Login as Super Admin';
+                        submitBtn.disabled = false;
+                    }
+                } else {
+                    errorDiv.textContent = data.message || 'Invalid credentials. Please try again.';
+                    errorDiv.style.display = 'block';
+                    submitBtn.textContent = 'Login as Super Admin';
+                    submitBtn.disabled = false;
+                    document.getElementById('password').value = '';
+                }
+            } catch (error) {
+                errorDiv.textContent = 'An error occurred. Please try again.';
+                errorDiv.style.display = 'block';
+                submitBtn.textContent = 'Login as Super Admin';
+                submitBtn.disabled = false;
+            }
+        });
+        
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+</body>
+</html>
+

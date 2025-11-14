@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Subhead Management</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Cormorant+Garamond:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="ornate-title">Crowd Safety Admin</h1>
+                <nav>
+                    <a href="/dashboard/" class="nav-link"><i class="fas fa-chart-line"></i> Dashboard</a>
+                    <a href="/complete-subhead-details/" class="nav-link active"><i class="fas fa-user-cog"></i> Admin Panel</a>
+                </nav>
+            </div>
+        </header>
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Add Subhead Form -->
+            <div class="form-panel">
+                <h2 class="section-title"><i class="fas fa-user-plus"></i> Add New Subhead</h2>
+                <form id="subheadForm" class="subhead-form">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="name">
+                            <i class="fas fa-user"></i> Name
+                        </label>
+                        <input type="text" id="name" name="name" required placeholder="Enter subhead name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">
+                            <i class="fas fa-envelope"></i> Email
+                        </label>
+                        <input type="email" id="email" name="email" required placeholder="Enter email address">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="area">
+                            <i class="fas fa-map-marker-alt"></i> Area Assigned
+                        </label>
+                        <input type="text" id="area" name="area" required placeholder="Enter assigned area">
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-plus-circle"></i> Add Subhead
+                    </button>
+                </form>
+            </div>
+            <!-- Subheads List -->
+            <div class="list-panel">
+                <div class="panel-header">
+                    <h2 class="section-title"><i class="fas fa-list"></i> Subheads List</h2>
+                    <div class="total-count">
+                        Total: <span id="totalCount">0</span>
+                    </div>
+                </div>
+                
+                <div id="subheadsList" class="subheads-list">
+                    <div class="loading">Loading subheads...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="section-title"><i class="fas fa-edit"></i> Edit Subhead</h3>
+                <button class="close-btn" onclick="closeEditModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="editForm" class="subhead-form">
+                {% csrf_token %}
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label for="editName">
+                        <i class="fas fa-user"></i> Name
+                    </label>
+                    <input type="text" id="editName" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editEmail">
+                        <i class="fas fa-envelope"></i> Email
+                    </label>
+                    <input type="email" id="editEmail" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editArea">
+                        <i class="fas fa-map-marker-alt"></i> Area Assigned
+                    </label>
+                    <input type="text" id="editArea" name="area" required>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn-submit">Update Subhead</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Success/Error Notification -->
+    <div id="notification" class="notification hidden">
+        <div class="notification-content">
+            <i id="notificationIcon" class="fas fa-check-circle"></i>
+            <span id="notificationMessage"></span>
+        </div>
+    </div>
+    <script src="{% static 'js/admin.js' %}"></script>
+</body>
+</html>
+

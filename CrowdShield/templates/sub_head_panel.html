@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ subhead_name }} - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            min-height: 100vh;
+            color: #f5f5f5;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px 40px;
+            border-bottom: 2px solid #d4af37;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #d4af37;
+            font-size: 28px;
+        }
+
+        .logout-btn {
+            background: #d4af37;
+            color: #1a1a1a;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #b8941f;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .info-banner {
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid #d4af37;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-item i {
+            color: #d4af37;
+            font-size: 24px;
+        }
+
+        .info-item span {
+            font-size: 18px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .video-section {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #d4af37;
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .section-title {
+            color: #d4af37;
+            font-size: 24px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .video-container {
+            background: #000;
+            border-radius: 10px;
+            aspect-ratio: 16/9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .video-placeholder {
+            color: #666;
+            text-align: center;
+        }
+
+        .stats-section {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #d4af37;
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid #d4af37;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 48px;
+            font-weight: 700;
+            color: #d4af37;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 16px;
+            color: #ccc;
+        }
+
+        .analytics-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .analytics-card {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #d4af37;
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .heatmap-container,
+        .chart-container {
+            background: #000;
+            border-radius: 10px;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .placeholder-text {
+            color: #666;
+            font-size: 18px;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .analytics-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 0, 0, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            border: 1px solid #ff0000;
+        }
+
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            background: #ff0000;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-shield-alt"></i> CrowdShield Dashboard</h1>
+        <a href="/subhead-logout/" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </div>
+
+    <div class="container">
+        <!-- Info Banner -->
+        <div class="info-banner">
+            <div class="info-item">
+                <i class="fas fa-user"></i>
+                <span><strong>Subhead:</strong> {{ subhead_name }}</span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span><strong>Area:</strong> {{ area }}</span>
+            </div>
+            {% if event %}
+            <div class="info-item">
+                <i class="fas fa-calendar"></i>
+                <span><strong>Event:</strong> {{ event.event_name }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Live Video Stream -->
+            <div class="video-section">
+                <div class="section-title">
+                    <i class="fas fa-video"></i>
+                    Live Camera Feed
+                    <div class="live-indicator">
+                        <div class="live-dot"></div>
+                        <span>LIVE</span>
+                    </div>
+                </div>
+                <div class="video-container">
+                    <div class="video-placeholder">
+                        <i class="fas fa-camera" style="font-size: 64px; color: #333; margin-bottom: 20px;"></i>
+                        <p>Camera stream will appear here</p>
+                        <p style="font-size: 14px; margin-top: 10px;">Connect your camera or upload video to start monitoring</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Stats -->
+            <div class="stats-section">
+                <div class="section-title">
+                    <i class="fas fa-chart-line"></i>
+                    Live Statistics
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-users" style="font-size: 36px; color: #d4af37;"></i>
+                    <div class="stat-value" id="currentCount">0</div>
+                    <div class="stat-label">Current Crowd Count</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 36px; color: #ff6b6b;"></i>
+                    <div class="stat-value" id="alertCount">0</div>
+                    <div class="stat-label">Alerts Today</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-chart-bar" style="font-size: 36px; color: #4ecdc4;"></i>
+                    <div class="stat-value" id="peakCount">0</div>
+                    <div class="stat-label">Peak Count</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Section -->
+        <div class="analytics-section">
+            <!-- Heatmap -->
+            <div class="analytics-card">
+                <div class="section-title">
+                    <i class="fas fa-fire"></i>
+                    Crowd Density Heatmap
+                </div>
+                <div class="heatmap-container">
+                    <div class="placeholder-text">
+                        <i class="fas fa-fire" style="font-size: 48px; margin-bottom: 15px;"></i>
+                        <p>Heatmap visualization</p>
+                        <p style="font-size: 14px; margin-top: 10px;">Shows high-density crowd areas in real-time</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hourly Chart -->
+            <div class="analytics-card">
+                <div class="section-title">
+                    <i class="fas fa-chart-area"></i>
+                    Hourly Crowd Fluctuations
+                </div>
+                <div class="chart-container">
+                    <div class="placeholder-text">
+                        <i class="fas fa-chart-line" style="font-size: 48px; margin-bottom: 15px;"></i>
+                        <p>Population density chart</p>
+                        <p style="font-size: 14px; margin-top: 10px;">Real-time crowd count over time</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulate live data updates (replace with actual WebSocket or API calls)
+        function updateStats() {
+            const currentCount = Math.floor(Math.random() * 500) + 50;
+            const alertCount = Math.floor(Math.random() * 5);
+            const peakCount = Math.floor(Math.random() * 700) + 300;
+
+            document.getElementById('currentCount').textContent = currentCount;
+            document.getElementById('alertCount').textContent = alertCount;
+            document.getElementById('peakCount').textContent = peakCount;
+        }
+
+        // Update stats every 3 seconds
+        setInterval(updateStats, 3000);
+        updateStats();
+
+        // TODO: Integrate with your Streamlit model API
+        // The video stream, heatmap, and charts should be populated with real data
+        // from your YOLOv8/CSRNet model running in the background
+    </script>
+</body>
+</html>

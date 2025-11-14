@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeCrowd AI - Crowd Management & Harassment Prevention</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Public+Sans:wght@300;400;500;600;700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --onyx-dark: #f3f5f8;
+            --onyx-darker: #ffffff;
+            --onyx-card: #ffffff;
+            --onyx-accent: #e5e9f0;
+            --onyx-light: #cbd5e1;
+            --onyx-text: #1f2933;
+            --onyx-text-secondary: #52606d;
+            --gold: #c69214;
+            --gold-light: #f6e1a4;
+            --success: #0f915a;
+            --danger: #d64545;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Public Sans', 'Helvetica Neue', Arial, sans-serif;
+            background: var(--onyx-dark);
+            color: var(--onyx-text);
+            line-height: 1.65;
+            letter-spacing: 0.01em;
+            overflow-x: hidden;
+        }
+
+        body.intro-active {
+            overflow: hidden;
+        }
+
+        /* Intro Logo Animation */
+        .intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+            transition: opacity 0.8s ease;
+        }
+
+        .intro-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .intro-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 5.5rem;
+            font-weight: 400;
+            font-style: italic;
+            color: #ffffff;
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.8);
+            animation: introLogoAnimation 2.5s ease forwards;
+            letter-spacing: 0.05em;
+            text-shadow: 0 4px 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .intro-logo span {
+            color: var(--gold);
+        }
+
+        @keyframes introLogoAnimation {
+            0% {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            20% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            80% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.1);
+            }
+        }
+
+        /* Video Fade In */
+        .video-fade-in {
+            opacity: 0;
+            transition: opacity 1.2s ease;
+        }
+
+        .video-fade-in.visible {
+            opacity: 1;
+        }
+
+        /* Login/Signup Modal */
+        .auth-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .auth-modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .auth-modal-card {
+            background: var(--onyx-card);
+            border-radius: 16px;
+            padding: 3rem;
+            max-width: 440px;
+            width: 90%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            transform: translateY(30px);
+            opacity: 0;
+            transition: transform 0.5s ease, opacity 0.5s ease;
+        }
+
+        .auth-modal.active .auth-modal-card {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .auth-modal-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-modal-header h2 {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--onyx-text);
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-modal-header p {
+            font-size: 0.95rem;
+            color: var(--onyx-text-secondary);
+            line-height: 1.5;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .auth-modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-modal-input {
+            padding: 1rem;
+            border: 2px solid var(--onyx-light);
+            border-radius: 8px;
+            background: var(--onyx-darker);
+            color: var(--onyx-text);
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s ease;
+        }
+
+        .auth-modal-input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .auth-modal-submit {
+            padding: 1rem;
+            background: var(--gold);
+            color: var(--onyx-dark);
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .auth-modal-submit:hover {
+            background: var(--gold-light);
+            transform: translateY(-2px);
+        }
+
+        .auth-modal-divider {
+            position: relative;
+            text-align: center;
+            margin: 1.5rem 0;
+            color: var(--onyx-text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .auth-modal-divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--onyx-light);
+        }
+
+        .auth-modal-divider span {
+            background: var(--onyx-card);
+            padding: 0 1rem;
+            position: relative;
+        }
+
+        .auth-modal-providers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-modal-provider-btn {
+            padding: 0.875rem;
+            border: 2px solid var(--onyx-light);
+            border-radius: 8px;
+            background: var(--onyx-darker);
+            color: var(--onyx-text);
+            font-size: 0.95rem;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: border-color 0.3s ease, background 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .auth-modal-provider-btn:hover {
+            border-color: var(--gold);
+            background: rgba(198, 146, 20, 0.05);
+        }
+
+        .auth-modal-login-link {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--onyx-text-secondary);
+        }
+
+        .auth-modal-login-link a {
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .auth-modal-login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .auth-modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--onyx-text-secondary);
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .auth-modal-close:hover {
+            background: var(--onyx-accent);
+            color: var(--onyx-text);
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(203, 213, 225, 0.6);
+            z-index: 1000;
+            padding: 1.5rem 0;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .logo,
+.signup-form h3,
+.process-step h3,
+.cta-section h2,
+.stat-number {
+    font-family: 'Public Sans', 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+        .logo span {
+            color: var(--gold);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .login-btn, .signup-btn {
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+        }
+
+        .login-btn {
+            color: var(--onyx-text);
+            border: 1px solid rgba(149, 163, 186, 0.5);
+            background: transparent;
+        }
+
+        .login-btn:hover {
+            background: rgba(198, 210, 229, 0.25);
+            border-color: var(--gold);
+        }
+
+        .signup-btn {
+            background: var(--gold);
+            color: var(--onyx-darker);
+            font-weight: 600;
+        }
+
+        .signup-btn:hover {
+            background: var(--gold-light);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(198, 146, 20, 0.25);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+            padding-top: 100px;
+            display: flex;
+            align-items: center;
+            background: var(--onyx-darker);
+        }
+
+        .video-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .video-background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(243, 245, 248, 0.85));
+            z-index: 1;
+        }
+
+        .video-background::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(198, 146, 20, 0.12) 0%, transparent 55%),
+                radial-gradient(circle at 80% 80%, rgba(198, 146, 20, 0.08) 0%, transparent 55%);
+            z-index: 2;
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .youtube-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        .hero-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(198, 146, 20, 0.08);
+            color: var(--gold);
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(198, 146, 20, 0.25);
+            letter-spacing: 0.05em;
+        }
+
+        .hero-title,
+.section-title {
+    font-family: 'UnifrakturMaguntia', 'Old English Text MT', cursive;
+    font-weight: 400;
+    text-transform: lowercase;
+    letter-spacing: 0.08em;
+}
+
+        .title-line {
+            display: block;
+            background: linear-gradient(135deg, #1f2933 0%, #3d4c5c 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: titleReveal 1s ease forwards;
+        }
+
+        .title-line:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        @keyframes titleReveal {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-description {
+            font-size: 1.3rem;
+            color: var(--onyx-text-secondary);
+            margin-bottom: 3rem;
+            line-height: 1.7;
+        }
+
+        /* Signup Form */
+        .signup-form {
+            background: var(--onyx-card);
+            padding: 3rem;
+            border-radius: 16px;
+            border: 1px solid rgba(203, 213, 225, 0.7);
+            box-shadow: 0 25px 50px rgba(97, 125, 152, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .signup-form h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .form-description {
+            color: var(--onyx-text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .email-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .email-input {
+            padding: 1.2rem;
+            border: 1px solid rgba(149, 163, 186, 0.7);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--onyx-text);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .email-input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .signup-submit {
+            padding: 1.2rem;
+            background: var(--gold);
+            color: var(--onyx-darker);
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .signup-submit:hover {
+            background: var(--gold-light);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(198, 146, 20, 0.25);
+        }
+
+        .divider {
+            position: relative;
+            text-align: center;
+            margin: 2rem 0;
+            color: var(--onyx-text-secondary);
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(149, 163, 186, 0.4);
+        }
+
+        .divider span {
+            background: var(--onyx-card);
+            padding: 0 1.5rem;
+            position: relative;
+        }
+
+        .social-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .social-btn {
+            padding: 1rem;
+            border: 1px solid rgba(149, 163, 186, 0.7);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.85);
+            color: var(--onyx-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .social-btn:hover {
+            border-color: var(--gold);
+            background: rgba(198, 146, 20, 0.08);
+        }
+
+        /* Hero Stats */
+        .hero-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 2rem;
+            background: var(--onyx-card);
+            border-radius: 12px;
+            border: 1px solid rgba(203, 213, 225, 0.7);
+            transition: all 0.3s ease;
+            box-shadow: 0 12px 30px rgba(97, 125, 152, 0.15);
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--gold);
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .stat-label {
+            color: var(--onyx-text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Video Background Incidents Section */
+        .incidents-section {
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+        }
+
+        .incidents-video-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .incidents-video-background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.65));
+            z-index: 2;
+        }
+
+        .incidents-video-background::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 3;
+        }
+
+        .incidents-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    pointer-events: none;
+}
+
+
+        .incidents-content {
+            position: relative;
+            z-index: 4;
+            text-align: center;
+            color: #ffffff;
+            max-width: 900px;
+            padding: 3rem 2rem;
+            width: 100%;
+        }
+
+        .incidents-slides-container {
+            position: relative;
+            min-height: 320px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        .incidents-main-title {
+            font-family: 'Inter', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards;
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .incident-slide {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            max-width: 750px;
+            opacity: 0;
+            transform: translate3d(-120%, -50%, 0);
+            pointer-events: none;
+        }
+
+        .incident-slide.active {
+            opacity: 1;
+        }
+
+        .incident-slide.slide-across {
+            animation: slideAcross 3s linear forwards;
+        }
+
+        .incident-date {
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            color: rgba(255, 255, 255, 0.85);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .incident-year-month {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.03em;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .incident-details {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.95);
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+            max-width: 700px;
+            margin: 0 auto;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .incident-stats-overlay {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-overlay {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #ffffff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideAcross {
+            0% {
+                transform: translate3d(-120%, -50%, 0);
+                opacity: 0;
+            }
+            5% {
+                opacity: 1;
+            }
+            75% {
+                opacity: 1;
+                transform: translate3d(20%, -50%, 0);
+            }
+            100% {
+                transform: translate3d(120%, -50%, 0);
+                opacity: 0;
+            }
+        }
+
+        /* Newspaper Cuttings Section */
+        .newspaper-cuttings {
+            padding: 6rem 2rem;
+            background: var(--onyx-dark);
+            position: relative;
+        }
+
+        .newspaper-cuttings-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .newspaper-cuttings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .newspaper-cutting {
+            position: relative;
+            opacity: 0;
+            transform: scale(0.3) rotate(0deg);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .newspaper-cutting.visible {
+            opacity: 1;
+            animation: boomPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .newspaper-cutting.visible:nth-child(1) {
+            animation: boomPopRotate1 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .newspaper-cutting.visible:nth-child(2) {
+            animation: boomPopRotate2 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .newspaper-cutting.visible:nth-child(3) {
+            animation: boomPopRotate3 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .newspaper-cutting.visible:nth-child(4) {
+            animation: boomPopRotate4 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .newspaper-cutting.visible:nth-child(5) {
+            animation: boomPopRotate5 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes boomPopRotate1 {
+            0% { transform: scale(0.3) rotate(0deg); opacity: 0; }
+            50% { transform: scale(1.1) rotate(0deg); }
+            100% { transform: scale(1) rotate(2deg); opacity: 1; }
+        }
+
+        @keyframes boomPopRotate2 {
+            0% { transform: scale(0.3) rotate(0deg); opacity: 0; }
+            50% { transform: scale(1.1) rotate(0deg); }
+            100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+        }
+
+        @keyframes boomPopRotate3 {
+            0% { transform: scale(0.3) rotate(0deg); opacity: 0; }
+            50% { transform: scale(1.1) rotate(0deg); }
+            100% { transform: scale(1) rotate(1.5deg); opacity: 1; }
+        }
+
+        @keyframes boomPopRotate4 {
+            0% { transform: scale(0.3) rotate(0deg); opacity: 0; }
+            50% { transform: scale(1.1) rotate(0deg); }
+            100% { transform: scale(1) rotate(-1.5deg); opacity: 1; }
+        }
+
+        @keyframes boomPopRotate5 {
+            0% { transform: scale(0.3) rotate(0deg); opacity: 0; }
+            50% { transform: scale(1.1) rotate(0deg); }
+            100% { transform: scale(1) rotate(2.5deg); opacity: 1; }
+        }
+
+        .newspaper-cutting:hover {
+            transform: translateY(-10px) rotate(0deg) scale(1.05);
+            z-index: 10;
+        }
+
+        .newspaper-cutting img {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+            display: block;
+            filter: grayscale(20%) contrast(1.1);
+            transition: filter 0.3s ease;
+        }
+
+        .newspaper-cutting:hover img {
+            filter: grayscale(0%) contrast(1.2);
+        }
+
+        @keyframes boomPop {
+            0% {
+                transform: scale(0.3) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1) rotate(0deg);
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* Problem Statements */
+        .problem-statements {
+            position: relative;
+            padding: 8rem 2rem;
+            background: linear-gradient(135deg, #eef2f7 0%, #ffffff 100%);
+        }
+
+        .problem-statements::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 20% 20%, rgba(198, 146, 20, 0.12), transparent 45%),
+                        radial-gradient(circle at 80% 80%, rgba(198, 146, 20, 0.08), transparent 55%);
+            pointer-events: none;
+        }
+
+        .problem-wrapper {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+            z-index: 1;
+        }
+
+        .problem-eyebrow {
+            display: inline-block;
+            padding: 0.6rem 1.6rem;
+            border-radius: 999px;
+            background: rgba(31, 41, 51, 0.08);
+            color: #1f2933;
+            letter-spacing: 0.2em;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+
+        .problem-title {
+            font-family: 'UnifrakturMaguntia', 'Old English Text MT', cursive;
+            font-size: 3.2rem;
+            margin-bottom: 1rem;
+            color: #1f2933;
+            letter-spacing: 0.05em;
+        }
+
+        .problem-subtitle {
+            font-size: 1.2rem;
+            color: #52606d;
+            max-width: 720px;
+            line-height: 1.7;
+        }
+
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2.5rem;
+            margin-top: 4rem;
+        }
+
+        .problem-card {
+            position: relative;
+            background: #ffffff;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(31, 49, 73, 0.15);
+            border: 1px solid rgba(203, 213, 225, 0.6);
+            transform: translateY(50px);
+            opacity: 0;
+            transition: transform 0.8s ease, opacity 0.8s ease, box-shadow 0.3s ease;
+        }
+
+        .problem-card.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .problem-card:hover {
+            box-shadow: 0 35px 65px rgba(31, 49, 73, 0.25);
+        }
+
+        .problem-image {
+            position: relative;
+            overflow: hidden;
+            height: 220px;
+        }
+
+        .problem-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.05);
+            transition: transform 0.6s ease;
+        }
+
+        .problem-card:hover .problem-image img {
+            transform: scale(1.12);
+        }
+
+        .problem-stat {
+            position: absolute;
+            bottom: 1.2rem;
+            left: 1.2rem;
+            background: rgba(0, 0, 0, 0.65);
+            padding: 0.6rem 1.2rem;
+            border-radius: 999px;
+            color: #fff;
+            font-size: 0.95rem;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            letter-spacing: 0.04em;
+        }
+
+        .problem-content {
+            padding: 2.2rem;
+        }
+
+        .problem-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: #1f2933;
+            margin-bottom: 1rem;
+        }
+
+        .problem-content p {
+            color: #52606d;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .problem-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        .problem-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: rgba(198, 146, 20, 0.12);
+            color: #a97a11;
+            padding: 0.45rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+
+
+        /* How It Works */
+        .how-it-works {
+            padding: 6rem 2rem;
+            background: var(--onyx-dark);
+        }
+
+        .process-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .process-step {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: var(--onyx-card);
+            border-radius: 16px;
+            border: 1px solid rgba(203, 213, 225, 0.7);
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(30px);
+            box-shadow: 0 18px 40px rgba(163, 177, 198, 0.25);
+        }
+
+        .process-step.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .step-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 1.5rem;
+        }
+
+        .process-step h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .process-step:hover {
+            transform: translateY(-10px);
+            border-color: var(--gold);
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 6rem 2rem;
+            background: var(--onyx-accent);
+            text-align: center;
+        }
+
+        .cta-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1.5rem 3rem;
+            background: var(--gold);
+            color: var(--onyx-text);
+            text-decoration: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+            box-shadow: 0 12px 28px rgba(198, 146, 20, 0.25);
+        }
+
+        .cta-button:hover {
+            background: var(--gold-light);
+            transform: translateY(-5px);
+            box-shadow: 0 18px 40px rgba(198, 146, 20, 0.35);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--onyx-accent);
+            padding: 4rem 2rem 2rem;
+            border-top: 2px solid rgba(198, 146, 20, 0.2);
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-column h3 {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--onyx-text);
+            margin-bottom: 1rem;
+            letter-spacing: 0.05em;
+        }
+
+        .footer-column p {
+            font-size: 0.9rem;
+            color: var(--onyx-text-secondary);
+            line-height: 1.6;
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: var(--onyx-text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease, transform 0.2s ease;
+            display: inline-block;
+        }
+
+        .footer-links a:hover {
+            color: var(--gold);
+            transform: translateX(4px);
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-social a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--onyx-darker);
+            border: 2px solid var(--onyx-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--onyx-text-secondary);
+            text-decoration: none;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .footer-social a:hover {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: var(--onyx-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(198, 146, 20, 0.3);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(203, 213, 225, 0.4);
+            color: var(--onyx-text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .footer-bottom p {
+            margin: 0.5rem 0;
+        }
+
+        .footer-tagline {
+            color: var(--gold);
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-container {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .section-title {
+                font-size: 2.5rem;
+            }
+
+            .newspaper-stack {
+                height: auto;
+            }
+
+            .newspaper {
+                position: static !important;
+                transform: none !important;
+                margin-bottom: 2rem;
+            }
+
+            .social-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .incidents-main-title {
+                font-size: 1.8rem;
+                margin-bottom: 2rem;
+            }
+
+            .incidents-content {
+                max-width: 100%;
+                padding: 2rem 1.5rem;
+            }
+
+            .incidents-slides-container {
+                min-height: 280px;
+            }
+
+            .incident-year-month {
+                font-size: 1.4rem;
+            }
+
+            .incident-details {
+                font-size: 0.9rem;
+                line-height: 1.5;
+            }
+
+            .incident-date {
+                font-size: 0.75rem;
+            }
+
+            .stat-overlay {
+                font-size: 0.75rem;
+                padding: 0.5rem 1rem;
+            }
+
+            .incident-slide {
+                max-width: 100%;
+            }
+
+            .footer-container {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .newspaper-cuttings-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .newspaper-cuttings {
+                padding: 4rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Intro Logo Animation -->
+    <div class="intro-overlay" id="introOverlay">
+        <div class="intro-logo">CrowdShield </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-modal-card">
+            <button class="auth-modal-close" id="authModalClose">&times;</button>
+            <div class="auth-modal-header">
+                <h2 id="authModalTitle">Welcome to CrowdShield</h2>
+                <p id="authModalSubtitle">Sign up to get started with real-time crowd safety intelligence.</p>
+            </div>
+            <!-- Error Message Display -->
+            <div id="authModalError" class="auth-modal-error" style="display: none; background: rgba(214, 69, 69, 0.1); border: 1px solid var(--danger); color: var(--danger); padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; font-family: 'Inter', sans-serif;"></div>
+            <!-- Success Message Display -->
+            <div id="authModalSuccess" class="auth-modal-success" style="display: none; background: rgba(15, 145, 90, 0.1); border: 1px solid var(--success); color: var(--success); padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; font-family: 'Inter', sans-serif;"></div>
+            <!-- Signup Form -->
+            <form class="auth-modal-form" id="authModalSignupForm" style="display: block;">
+                <input type="text" id="signupUsername" class="auth-modal-input" placeholder="Username" required>
+                <input type="email" id="signupEmail" class="auth-modal-input" placeholder="you@company.com" required>
+                <input type="password" id="signupPassword" class="auth-modal-input" placeholder="Password" required>
+                <button type="submit" class="auth-modal-submit">Sign up</button>
+            </form>
+            <!-- Login Form -->
+            <form class="auth-modal-form" id="authModalLoginForm" style="display: none;">
+                <input type="text" id="loginUsername" class="auth-modal-input" placeholder="Username" required>
+                <input type="password" id="loginPassword" class="auth-modal-input" placeholder="Password" required>
+                <button type="submit" class="auth-modal-submit">Log in</button>
+            </form>
+            <div class="auth-modal-divider">
+                <span>Or continue with</span>
+            </div>
+            <div class="auth-modal-providers">
+                <button class="auth-modal-provider-btn">
+                    <span>🔍</span> Google
+                </button>
+                <button class="auth-modal-provider-btn">
+                    <span>▢</span> Microsoft
+                </button>
+            </div>
+            <div class="auth-modal-login-link">
+                <span id="authModalToggleText">Already have an account?</span> <a href="#" id="authModalToggleLink">Log in</a>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <nav>
+            <div class="logo">CrowdShield</div>
+            <div class="auth-buttons">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'products_services' %}" class="products-link" style="padding: 0.75rem 2rem; border-radius: 8px; font-weight: 500; text-decoration: none; transition: all 0.3s ease; font-size: 0.95rem; background: var(--gold); color: var(--onyx-darker); font-weight: 600;">Products & Services</a>
+                    <a href="{% url 'dashboard' %}" class="dashboard-link" style="padding: 0.75rem 2rem; border-radius: 8px; font-weight: 500; text-decoration: none; transition: all 0.3s ease; font-size: 0.95rem; color: var(--onyx-text); border: 1px solid rgba(149, 163, 186, 0.5); background: transparent;">Dashboard</a>
+                    <a href="{% url 'logout' %}" class="logout-link" style="padding: 0.75rem 2rem; border-radius: 8px; font-weight: 500; text-decoration: none; transition: all 0.3s ease; font-size: 0.95rem; color: var(--onyx-text); border: 1px solid rgba(149, 163, 186, 0.5); background: transparent;">Logout</a>
+                {% else %}
+                    <button class="login-btn">Log in</button>
+                    <button class="signup-btn">Try free</button>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="video-background video-fade-in">
+            <video class="youtube-video" autoplay muted loop playsinline>
+                <source src="{% static 'videos/stampede.mp4' %}" type="video/mp4">
+            </video>
+        </div>
+        
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="badge">TRUSTED BY 1000+ EVENTS WORLDWIDE</div>
+                <h1 class="hero-title">
+                    <span class="title-line">AI-Powered Crowd</span>
+                    <span class="title-line">Safety & Prevention</span>
+                </h1>
+                <p class="hero-description">Advanced AI analyzes crowd behavior in real-time, detects potential incidents, and ensures safer spaces with 99.8% accuracy.</p>
+                
+                {% if not user.is_authenticated %}
+                <div class="signup-form">
+                    <h3>Start with your work email</h3>
+                    <p class="form-description">Using a work email helps with team collaboration and security.</p>
+                    
+                    <form class="email-form" id="heroSignupForm">
+                        <input type="text" id="heroSignupUsername" placeholder="Username" class="email-input" required>
+                        <input type="email" id="heroSignupEmail" placeholder="you@company.com" class="email-input" required>
+                        <input type="password" id="heroSignupPassword" placeholder="Password" class="email-input" required>
+                        <button type="submit" class="signup-submit">Sign up free</button>
+                    </form>
+                    
+                    <div class="divider"><span>or continue with</span></div>
+                    
+                    <div class="social-buttons">
+                        <button class="social-btn"><span>🔍</span> Google</button>
+                        <button class="social-btn"><span>▢</span> Microsoft</button>
+                    </div>
+                </div>
+                {% else %}
+                <div class="signup-form" style="text-align: center; padding: 2rem;">
+                    <h3>Welcome back, {{ user.username }}!</h3>
+                    <p class="form-description">You're all set. Explore our products and services to get started.</p>
+                    <a href="{% url 'products_services' %}" class="signup-submit" style="display: inline-block; text-decoration: none; margin-top: 1rem;">View Products & Services</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-number" data-count="500000">0</div>
+                    <div class="stat-label">People Protected</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" data-count="94">0</div>
+                    <div class="stat-label">Incidents Prevented</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" data-count="2.3">0</div>
+                    <div class="stat-label">Sec Response Time</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="incidents-section">
+        <div class="incidents-video-background">
+            <video class="incidents-video" autoplay muted loop playsinline>
+                <source src="{% static 'videos/stampede.mp4' %}" type="video/mp4">
+
+            </video>
+            
+        </div>
+        
+        <div class="incidents-content">
+            <h2 class="incidents-main-title">tragic stampedes. real statistics.</h2>
+            
+            <div class="incidents-slides-container">
+                <!-- Incident slides will be dynamically inserted here -->
+            </div>
+        </div>
+    </section>
+
+
+    <section class="problem-statements">
+        <div class="problem-wrapper">
+            <span class="problem-eyebrow">systemic gaps</span>
+            <h2 class="problem-title">where the crush begins</h2>
+            <p class="problem-subtitle">Stampedes follow patterns: unmanaged entry points, poor communications, and outdated evacuation planning. Each story below is a reminder of the specific failures  CrowdShield is built to anticipate.</p>
+
+            <div class="problem-grid">
+                <article class="problem-card">
+                    <div class="problem-image">
+                        <img src="https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?auto=format&fit=crop&w=1200&q=80" alt="Crowded railway platform">
+                        <span class="problem-stat">18 fatalities • Feb 2025</span>
+                    </div>
+                    <div class="problem-content">
+                        <h3>Overloaded Railway Platforms</h3>
+                        <p>New Delhi Railway Station saw families crushed while waiting for Maha Kumbh trains. Platform density exceeded the safe threshold by 210% before any manual intervention.</p>
+                        <div class="problem-meta">
+                            <span>⏱ No live gate control</span>
+                            <span>📡 Patchy announcements</span>
+                            <span>🚪 Blocked egress routes</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="problem-card">
+                    <div class="problem-image">
+                        <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80" alt="Mass prayer gathering outdoors">
+                        <span class="problem-stat">100+ fatalities • Jul 2024</span>
+                    </div>
+                    <div class="problem-content">
+                        <h3>Satsang Grounds Without Zoning</h3>
+                        <p>At Hathras, devotees surged toward a single exit when dust storms triggered panic. Without zoned holding areas, crowd density spiked beyond 14 people per square metre.</p>
+                        <div class="problem-meta">
+                            <span>🧭 Single exit funnel</span>
+                            <span>⚠️ No pre-event modelling</span>
+                            <span>👮 Limited steward coverage</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="problem-card">
+                    <div class="problem-image">
+                        <img src="https://images.unsplash.com/photo-1521295121783-8a321d551ad2?auto=format&fit=crop&w=1200&q=80" alt="Urban crowd at night with fireworks">
+                        <span class="problem-stat">32 fatalities • Oct 2014</span>
+                    </div>
+                    <div class="problem-content">
+                        <h3>Festival Exits Without Flow Control</h3>
+                        <p>Patna’s Gandhi Maidan packed with Dussehra spectators didn’t have staggered dispersal. As fireworks ended, crowd velocity tripled, collapsing barricades within seconds.</p>
+                        <div class="problem-meta">
+                            <span>🎆 Simultaneous release</span>
+                            <span>🧱 Improvised barricades</span>
+                            <span>❌ No live density alerts</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="problem-card">
+                    <div class="problem-image">
+                        <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80" alt="Pilgrims at a riverside ghat">
+                        <span class="problem-stat">20 fatalities • Nov 2011</span>
+                    </div>
+                    <div class="problem-content">
+                        <h3>Pilgrimage Sites Without Direction</h3>
+                        <p>Haridwar’s Har-ki-Pauri ghat lacked directional flow markers during peak aarti. Counter-movements on the steps created crushing lateral pressure on elderly devotees.</p>
+                        <div class="problem-meta">
+                            <span>↔️ Counter-flow walkers</span>
+                            <span>🔊 No audible guidance</span>
+                            <span>🧑‍🦽 Vulnerable groups ignored</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="how-it-works">
+        <div class="section-header">
+            <h2 class="section-title">How CrowdShield Works</h2>
+            <p class="section-subtitle">Advanced technology preventing incidents before they happen</p>
+        </div>
+        
+        <div class="process-steps">
+            <div class="process-step">
+                <div class="step-number">01</div>
+                <h3>Real-time Monitoring</h3>
+                <p>AI analyzes live camera feeds to monitor crowd density, movement patterns, and behavior anomalies 24/7</p>
+            </div>
+            <div class="process-step">
+                <div class="step-number">02</div>
+                <h3>Incident Prediction</h3>
+                <p>Machine learning algorithms predict potential risks based on historical data and real-time patterns</p>
+            </div>
+            <div class="process-step">
+                <div class="step-number">03</div>
+                <h3>Instant Alerts</h3>
+                <p>Security teams receive immediate notifications with precise location data and recommended actions</p>
+            </div>
+            <div class="process-step">
+                <div class="step-number">04</div>
+                <h3>Automated Response</h3>
+                <p>System triggers automated responses like alerting nearby security, guiding crowd flow, and emergency protocols</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <h2>Ready to Make Your Events Safer?</h2>
+        <p>Join thousands of event organizers who trust CrowdShield</p>
+        <button class="cta-button">Start Free Trial</button>
+    </section>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-column">
+                <h3>About CrowdShield</h3>
+                <p>Advanced AI-powered crowd management and safety prevention system. Real-time monitoring, incident prediction, and automated response to keep public spaces safe.</p>
+            </div>
+            <div class="footer-column">
+                <h3>Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    {% if not user.is_authenticated %}
+                        <li><a href="{% url 'login' %}">Login</a></li>
+                        <li><a href="{% url 'admin_login' %}">Admin Login</a></li>
+                    {% else %}
+                        <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                    {% endif %}
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Connect</h3>
+                <div class="footer-social">
+                    <a href="https://linkedin.com" target="_blank" aria-label="LinkedIn">in</a>
+                    <a href="https://github.com" target="_blank" aria-label="GitHub">⚡</a>
+                    <a href="mailto:contact@CrowdShield" aria-label="Email">✉</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 CrowdShield. All rights reserved.</p>
+            <p class="footer-tagline">Making public spaces safer through artificial intelligence.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Authentication Flow: Signup → Auto Login → Redirect
+        (function() {
+            const introOverlay = document.getElementById('introOverlay');
+            const authModal = document.getElementById('authModal');
+            const authModalClose = document.getElementById('authModalClose');
+            const authModalSignupForm = document.getElementById('authModalSignupForm');
+            const authModalLoginForm = document.getElementById('authModalLoginForm');
+            const authModalTitle = document.getElementById('authModalTitle');
+            const authModalSubtitle = document.getElementById('authModalSubtitle');
+            const authModalToggleLink = document.getElementById('authModalToggleLink');
+            const authModalToggleText = document.getElementById('authModalToggleText');
+            const videoFadeIn = document.querySelector('.video-fade-in');
+            const body = document.body;
+            let isLoginMode = false;
+
+            // Helper function to hide messages (defined early)
+            function hideMessages() {
+                const errorDiv = document.getElementById('authModalError');
+                const successDiv = document.getElementById('authModalSuccess');
+                if (errorDiv) errorDiv.style.display = 'none';
+                if (successDiv) successDiv.style.display = 'none';
+            }
+
+            // Toggle between signup and login forms
+            function toggleAuthMode() {
+                isLoginMode = !isLoginMode;
+                hideMessages(); // Hide any error/success messages when toggling
+                if (isLoginMode) {
+                    authModalSignupForm.style.display = 'none';
+                    authModalLoginForm.style.display = 'block';
+                    authModalTitle.textContent = 'Welcome Back';
+                    authModalSubtitle.textContent = 'Sign in to continue to your dashboard.';
+                    authModalToggleText.textContent = "Don't have an account?";
+                    authModalToggleLink.textContent = 'Sign up';
+                } else {
+                    authModalSignupForm.style.display = 'block';
+                    authModalLoginForm.style.display = 'none';
+                    authModalTitle.textContent = 'Welcome to CrowdShield';
+                    authModalSubtitle.textContent = 'Sign up to get started with real-time crowd safety intelligence.';
+                    authModalToggleText.textContent = 'Already have an account?';
+                    authModalToggleLink.textContent = 'Log in';
+                }
+            }
+
+            authModalToggleLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                toggleAuthMode();
+            });
+
+            // Check if user is authenticated (don't show modal)
+            {% if user.is_authenticated %}
+                if (introOverlay) introOverlay.style.display = 'none';
+                if (authModal) authModal.style.display = 'none';
+            {% else %}
+                // Check if intro has been shown before (using sessionStorage)
+                const introShown = sessionStorage.getItem('introShown');
+
+                if (!introShown) {
+                    // Show intro animation
+                    body.classList.add('intro-active');
+                    
+                    // After 2.5 seconds, fade out intro
+                    setTimeout(() => {
+                        introOverlay.classList.add('hidden');
+                        body.classList.remove('intro-active');
+                        
+                        // Fade in video after intro
+                        setTimeout(() => {
+                            if (videoFadeIn) {
+                                videoFadeIn.classList.add('visible');
+                            }
+                            
+                            // Show auth modal after video fade-in (signup mode)
+                            setTimeout(() => {
+                                isLoginMode = false;
+                                authModal.classList.add('active');
+                            }, 1200);
+                        }, 100);
+                    }, 2500);
+                    
+                    // Mark intro as shown
+                    sessionStorage.setItem('introShown', 'true');
+                } else {
+                    // Skip intro if already shown
+                    introOverlay.style.display = 'none';
+                    if (videoFadeIn) {
+                        videoFadeIn.classList.add('visible');
+                    }
+                    // Show modal immediately if intro was skipped
+                    setTimeout(() => {
+                        isLoginMode = false;
+                        authModal.classList.add('active');
+                    }, 500);
+                }
+            {% endif %}
+
+            // Close modal handlers
+            function closeModal() {
+                authModal.classList.remove('active');
+            }
+
+            if (authModalClose) {
+                authModalClose.addEventListener('click', closeModal);
+            }
+            
+            // Close modal when clicking outside
+            if (authModal) {
+                authModal.addEventListener('click', function(e) {
+                    if (e.target === authModal) {
+                        closeModal();
+                    }
+                });
+            }
+
+            // Helper function to show error message
+            function showError(message) {
+                const errorDiv = document.getElementById('authModalError');
+                const successDiv = document.getElementById('authModalSuccess');
+                if (errorDiv) {
+                    errorDiv.textContent = message;
+                    errorDiv.style.display = 'block';
+                    successDiv.style.display = 'none';
+                    // Scroll to error
+                    errorDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+
+            // Helper function to show success message
+            function showSuccess(message) {
+                const errorDiv = document.getElementById('authModalError');
+                const successDiv = document.getElementById('authModalSuccess');
+                if (successDiv) {
+                    successDiv.textContent = message;
+                    successDiv.style.display = 'block';
+                    errorDiv.style.display = 'none';
+                }
+            }
+
+            // Signup form submission (Modal)
+            if (authModalSignupForm) {
+                authModalSignupForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    hideMessages(); // Hide previous messages
+                    
+                    const username = document.getElementById('signupUsername').value.trim();
+                    const email = document.getElementById('signupEmail').value.trim();
+                    const password = document.getElementById('signupPassword').value;
+                    const submitBtn = this.querySelector('button[type="submit"]');
+                    
+                    // Basic validation
+                    if (!username || !email || !password) {
+                        showError('Please fill in all fields.');
+                        return;
+                    }
+
+                    if (password.length < 6) {
+                        showError('Password must be at least 6 characters long.');
+                        return;
+                    }
+                    
+                    submitBtn.textContent = 'Signing up...';
+                    submitBtn.disabled = true;
+
+                    try {
+                        const response = await fetch('/api/signup/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': getCookie('csrftoken')
+                            },
+                            body: JSON.stringify({ username, email, password })
+                        });
+
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            // Successfully signed up, now show login form
+                            showSuccess('Signup successful! Please login with your credentials.');
+                            // Clear the form
+                            this.reset();
+                            // Switch to login mode after a short delay
+                            setTimeout(() => {
+                                toggleAuthMode(); // Switch to login mode
+                                // Pre-fill username
+                                document.getElementById('loginUsername').value = username;
+                                hideMessages();
+                            }, 1500);
+                        } else {
+                            showError(data.message || 'An error occurred during signup. Please try again.');
+                            submitBtn.textContent = 'Sign up';
+                            submitBtn.disabled = false;
+                            // Clear password field on error
+                            document.getElementById('signupPassword').value = '';
+                        }
+                    } catch (error) {
+                        showError('An error occurred. Please check your connection and try again.');
+                        submitBtn.textContent = 'Sign up';
+                        submitBtn.disabled = false;
+                    }
+                });
+            }
+
+            // Login form submission (Modal)
+            if (authModalLoginForm) {
+                authModalLoginForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    hideMessages(); // Hide previous messages
+                    
+                    const username = document.getElementById('loginUsername').value.trim();
+                    const password = document.getElementById('loginPassword').value;
+                    const submitBtn = this.querySelector('button[type="submit"]');
+                    
+                    if (!username || !password) {
+                        showError('Please enter both username and password.');
+                        return;
+                    }
+                    
+                    submitBtn.textContent = 'Logging in...';
+                    submitBtn.disabled = true;
+
+                    try {
+                        const response = await fetch('/api/login/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': getCookie('csrftoken')
+                            },
+                            body: JSON.stringify({ username, password })
+                        });
+
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            // Successfully logged in, redirect to landing page
+                            showSuccess('Login successful! Redirecting...');
+                            setTimeout(() => {
+                                closeModal();
+                                window.location.href = data.redirect_url || '/';
+                            }, 500);
+                        } else {
+                            showError(data.message || 'Invalid username or password. Please try again.');
+                            submitBtn.textContent = 'Log in';
+                            submitBtn.disabled = false;
+                            // Clear password field on error
+                            document.getElementById('loginPassword').value = '';
+                        }
+                    } catch (error) {
+                        showError('An error occurred. Please check your connection and try again.');
+                        submitBtn.textContent = 'Log in';
+                        submitBtn.disabled = false;
+                    }
+                });
+            }
+
+            // Hero signup form submission
+            const heroSignupForm = document.getElementById('heroSignupForm');
+            if (heroSignupForm) {
+                heroSignupForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    const username = document.getElementById('heroSignupUsername').value.trim();
+                    const email = document.getElementById('heroSignupEmail').value.trim();
+                    const password = document.getElementById('heroSignupPassword').value;
+                    const submitBtn = this.querySelector('button[type="submit"]');
+                    
+                    // Basic validation
+                    if (!username || !email || !password) {
+                        alert('Please fill in all fields.');
+                        return;
+                    }
+
+                    if (password.length < 6) {
+                        alert('Password must be at least 6 characters long.');
+                        return;
+                    }
+                    
+                    submitBtn.textContent = 'Signing up...';
+                    submitBtn.disabled = true;
+
+                    try {
+                        const response = await fetch('/api/signup/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': getCookie('csrftoken')
+                            },
+                            body: JSON.stringify({ username, email, password })
+                        });
+
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            // Successfully signed up, show login modal
+                            authModal.classList.add('active');
+                            hideMessages();
+                            showSuccess('Signup successful! Please login with your credentials.');
+                            toggleAuthMode(); // Switch to login mode
+                            document.getElementById('loginUsername').value = username;
+                            // Clear hero form
+                            this.reset();
+                            // Hide success message after showing login form
+                            setTimeout(() => {
+                                hideMessages();
+                            }, 2000);
+                        } else {
+                            alert('Error: ' + data.message);
+                            document.getElementById('heroSignupPassword').value = '';
+                        }
+                        submitBtn.textContent = 'Sign up free';
+                        submitBtn.disabled = false;
+                    } catch (error) {
+                        alert('An error occurred. Please try again.');
+                        submitBtn.textContent = 'Sign up free';
+                        submitBtn.disabled = false;
+                    }
+                });
+            }
+
+            // Helper function to get CSRF token
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            // Allow header buttons to open modal
+            document.querySelectorAll('.login-btn, .signup-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (this.classList.contains('login-btn')) {
+                        isLoginMode = true;
+                        toggleAuthMode();
+                    } else {
+                        isLoginMode = false;
+                        toggleAuthMode();
+                    }
+                    authModal.classList.add('active');
+                });
+            });
+
+            // Provider buttons
+            document.querySelectorAll('.auth-modal-provider-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const provider = this.textContent.trim().split(' ')[1];
+                    console.log('Sign up with:', provider);
+                    alert(`Redirecting to ${provider} authentication...`);
+                });
+            });
+        })();
+
+        // Counter Animation
+        function animateCounters() {
+            const counters = document.querySelectorAll('.stat-number[data-count]');
+            
+            counters.forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-count'));
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+                
+                const updateCounter = () => {
+                    current += step;
+                    if (current < target) {
+                        if (target % 1 === 0) {
+                            counter.textContent = Math.floor(current).toLocaleString();
+                        } else {
+                            counter.textContent = current.toFixed(1);
+                        }
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        if (target % 1 === 0) {
+                            counter.textContent = target.toLocaleString();
+                        } else {
+                            counter.textContent = target.toFixed(1);
+                        }
+                    }
+                };
+                
+                updateCounter();
+            });
+        }
+
+        // Scroll Animations Observer
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                    
+                    // Animate counters when visible
+                    if (entry.target.classList.contains('hero-stats')) {
+                        setTimeout(animateCounters, 500);
+                    }
+                }
+            });
+        }, observerOptions);
+
+        // Observe animated elements
+        const animatedElements = document.querySelectorAll(
+            '.section-title, .section-subtitle, .process-step, .hero-stats'
+        );
+        
+        animatedElements.forEach(element => {
+            observer.observe(element);
+        });
+
+        // Stampede Incidents Animation
+        const stampedeIncidents = [
+            {
+                date: "February 15, 2025",
+                yearMonth: "2025 • February",
+                details: "At least 18 people, including women and children, died in a stampede at the New Delhi Railway Station. They were waiting to board the train to Prayagraj for Maha Kumbh.",
+                stats: ["18 Deaths", "New Delhi Railway Station", "Maha Kumbh"]
+            },
+            {
+                date: "January 29, 2025",
+                yearMonth: "2025 • January",
+                details: "Thirty people were killed and 60 were injured at a stampede at the Sangam area of the Maha Kumbh as millions of pilgrims jostled for space to participate in 'Amrit Snan'.",
+                stats: ["30 Deaths", "60 Injured", "Maha Kumbh Sangam"]
+            },
+            {
+                date: "January 8, 2025",
+                yearMonth: "2025 • January",
+                details: "At least six devotees were killed and dozens were injured in a stampede as hundreds of them jostled for tickets for Vaikunta Dwara Darshanam at Lord Venkateswara Swamy temple in Tirumala Hills.",
+                stats: ["6 Deaths", "Dozens Injured", "Tirumala Hills"]
+            },
+            {
+                date: "December 4, 2024",
+                yearMonth: "2024 • December",
+                details: "A 35-year-old woman died and a boy was injured at Sandhya Theatre in Hyderabad in a stampede where Allu Arjun's blockbuster 'Pushpa 2' was screened.",
+                stats: ["1 Death", "1 Injured", "Hyderabad Theatre"]
+            },
+            {
+                date: "July 2, 2024",
+                yearMonth: "2024 • July",
+                details: "More than 100 people, including women and children, were killed after a stampede broke out at a 'satsang' (prayer meeting) organised by a self-styled godman, Bhole Baba aka Narayan Saakar Hari, in Uttar Pradesh's Hathras.",
+                stats: ["100+ Deaths", "Hathras, UP", "Satsang Event"]
+            },
+            {
+                date: "March 31, 2023",
+                yearMonth: "2023 • March",
+                details: "At least 36 people died when the slab constructed on top of an ancient 'bawdi' or well collapsed during a 'havan' programme held on the occasion of Ram Navami at a temple in Indore city.",
+                stats: ["36 Deaths", "Indore Temple", "Ram Navami"]
+            },
+            {
+                date: "January 1, 2022",
+                yearMonth: "2022 • January",
+                details: "At least 12 people died and over a dozen were injured in a stampede at the famous Mata Vaishno Devi shrine in Jammu and Kashmir triggered by a heavy rush of devotees.",
+                stats: ["12 Deaths", "12+ Injured", "Mata Vaishno Devi"]
+            },
+            {
+                date: "September 29, 2017",
+                yearMonth: "2017 • September",
+                details: "Twenty-three people lost their lives and 36 were injured in the stampede on the narrow bridge connecting the Elphinstone Road station of the Western Railway with Parel station of the Central Railway in Mumbai.",
+                stats: ["23 Deaths", "36 Injured", "Mumbai Railway"]
+            },
+            {
+                date: "July 14, 2015",
+                yearMonth: "2015 • July",
+                details: "Twenty-seven pilgrims died and 20 others were injured in a stampede at a major bathing spot on the banks of the Godavari river where a huge crowd of devotees had gathered on the opening day of 'Pushkaram' festival in Rajahmundry in Andhra Pradesh.",
+                stats: ["27 Deaths", "20 Injured", "Rajahmundry"]
+            },
+            {
+                date: "October 3, 2014",
+                yearMonth: "2014 • October",
+                details: "Thirty-two people were killed and 26 others injured in a stampede at Gandhi Maidan in Patna, shortly after the Dussehra celebrations ended.",
+                stats: ["32 Deaths", "26 Injured", "Patna Gandhi Maidan"]
+            },
+            {
+                date: "October 13, 2013",
+                yearMonth: "2013 • October",
+                details: "115 people were killed and over 100 injured in a stampede during the Navratri festivities near Ratangarh temple in Madhya Pradesh's Datia district. The stampede was triggered by rumours that a river bridge the devotees were crossing was about to collapse.",
+                stats: ["115 Deaths", "100+ Injured", "Ratangarh Temple"]
+            },
+            {
+                date: "November 19, 2012",
+                yearMonth: "2012 • November",
+                details: "Around 20 people were killed and many others injured as a makeshift bridge caved in, triggering a stampede during the Chhath Puja at Adalat Ghat on the bank of river Ganga in Patna.",
+                stats: ["20 Deaths", "Multiple Injured", "Patna Chhath Puja"]
+            },
+            {
+                date: "November 8, 2011",
+                yearMonth: "2011 • November",
+                details: "At least 20 people were killed in a stampede in Haridwar at Har-ki-Pauri ghat on the banks of the Ganga river.",
+                stats: ["20 Deaths", "Haridwar", "Har-ki-Pauri Ghat"]
+            }
+        ];
+
+        let currentIncidentIndex = 0;
+        let incidentListenersAttached = false;
+        let incidentSequenceStarted = false;
+
+        function createIncidentSlides() {
+            const container = document.querySelector('.incidents-slides-container');
+            if (!container) return;
+
+            stampedeIncidents.forEach((incident, index) => {
+                const slide = document.createElement('div');
+                slide.className = 'incident-slide';
+                
+                const statsHTML = incident.stats.map(stat => 
+                    `<div class="stat-overlay">${stat}</div>`
+                ).join('');
+
+                slide.innerHTML = `
+                    <div class="incident-date">${incident.date}</div>
+                    <div class="incident-year-month">${incident.yearMonth}</div>
+                    <div class="incident-details">${incident.details}</div>
+                    <div class="incident-stats-overlay">${statsHTML}</div>
+                `;
+                
+                container.appendChild(slide);
+            });
+        }
+
+        function activateIncident(index) {
+            const slides = document.querySelectorAll('.incident-slide');
+            if (slides.length === 0) return;
+
+            currentIncidentIndex = index % slides.length;
+
+            slides.forEach((slide, idx) => {
+                slide.classList.remove('active', 'slide-across');
+                if (idx === currentIncidentIndex) {
+                    slide.classList.add('active');
+                    void slide.offsetWidth;
+                    slide.classList.add('slide-across');
+                    
+                    // Trigger next slide at 75% of animation (overlapping)
+                    setTimeout(() => {
+                        const nextIndex = (currentIncidentIndex + 1) % slides.length;
+                        activateIncident(nextIndex);
+                    }, 2250); // 75% of 3000ms = 2250ms
+                }
+            });
+        }
+
+        function handleIncidentAnimationEnd(event) {
+            // This is now a fallback - overlapping is handled by setTimeout
+            if (event.animationName !== 'slideAcross') return;
+        }
+
+        function attachIncidentListeners() {
+            if (incidentListenersAttached) return;
+            const slides = document.querySelectorAll('.incident-slide');
+            if (slides.length === 0) return;
+
+            slides.forEach(slide => {
+                slide.addEventListener('animationend', handleIncidentAnimationEnd);
+            });
+
+            incidentListenersAttached = true;
+        }
+
+        function startIncidentSequence() {
+            if (incidentSequenceStarted) return;
+            activateIncident(0);
+            attachIncidentListeners();
+            incidentSequenceStarted = true;
+        }
+
+        // Initialize slides when page loads
+        createIncidentSlides();
+
+        // Start cycling when section is visible
+        const incidentsSection = document.querySelector('.incidents-section');
+        if (incidentsSection) {
+            const incidentsObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        startIncidentSequence();
+                    }
+                });
+            }, { threshold: 0.35 });
+
+            incidentsObserver.observe(incidentsSection);
+        }
+
+        // Newspaper Cuttings Animation
+        const newspaperCuttings = document.querySelectorAll('.newspaper-cutting');
+        if (newspaperCuttings.length > 0) {
+            const newspaperObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        newspaperCuttings.forEach((cutting, index) => {
+                            setTimeout(() => {
+                                cutting.classList.add('visible');
+                            }, index * 300); // 0.3s gap between each
+                        });
+                        newspaperObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.2 });
+
+            const newspaperSection = document.querySelector('.newspaper-cuttings');
+            if (newspaperSection) {
+                newspaperObserver.observe(newspaperSection);
+            }
+        }
+
+        // Process steps staggered animation
+        const processSteps = document.querySelectorAll('.process-step');
+        const processObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('revealed');
+                    }, index * 200);
+                }
+            });
+        }, { threshold: 0.2 });
+
+        processSteps.forEach(step => {
+            processObserver.observe(step);
+        });
+
+        // Problem card reveal
+        const problemCards = document.querySelectorAll('.problem-card');
+        const problemObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    problemObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.25 });
+
+        problemCards.forEach(card => problemObserver.observe(card));
+
+        // Form handling
+        const signupForm = document.querySelector('.email-form');
+        if (signupForm) {
+            signupForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const emailInput = this.querySelector('.email-input');
+                const submitBtn = this.querySelector('.signup-submit');
+                
+                if (emailInput.value) {
+                    submitBtn.textContent = 'Signing Up...';
+                    submitBtn.disabled = true;
+                    
+                    setTimeout(() => {
+                        alert('Thank you! Your free trial has been activated. Check your email for next steps.');
+                        submitBtn.textContent = 'Sign up free';
+                        submitBtn.disabled = false;
+                        emailInput.value = '';
+                    }, 2000);
+                }
+            });
+        }
+
+        // Social button interactions
+        document.querySelectorAll('.social-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const provider = this.textContent.trim().split(' ')[1];
+                alert(`Redirecting to ${provider} authentication...`);
+            });
+        });
+
+        // Auth buttons
+        document.querySelector('.login-btn').addEventListener('click', () => {
+            alert('Login functionality - Connect to your backend');
+        });
+
+        document.querySelectorAll('.signup-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelector('.signup-form').scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        document.querySelector('.cta-button').addEventListener('click', () => {
+            document.querySelector('.signup-form').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Smooth scroll for all anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Parallax effect for background
+        let lastScrollY = window.scrollY;
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            const videoBackground = document.querySelector('.video-background');
+            if (videoBackground) {
+                videoBackground.style.transform = `translateY(${scrollY * 0.5}px)`;
+            }
+            lastScrollY = scrollY;
+        });
+
+        // Initial animation trigger
+        setTimeout(() => {
+            animateCounters();
+        }, 1000);
+
+        console.log('CrowdShield - Premium Landing Page Loaded! 🚀');
+        console.log('Ready for Hackathon Demo! 💪');
+    </script>
+</body>
+</html>
